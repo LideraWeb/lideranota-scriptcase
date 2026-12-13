@@ -14,7 +14,7 @@ jobs:
   vigiar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Baixar o contrato publicado
         run: curl --fail --silent --show-error --location --max-time 60 -o openapi.json https://docs.nfse.lideraweb.com/referencia/openapi.json
@@ -24,14 +24,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 1000 --json title --jq '.[].title' > titulos.txt
 
-      - name: Decidir e abrir a issue
+      - name: Decidir e abrir as issues
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          titulo="$(php tools/vigiar_contrato.php openapi.json MANIFESTO.md titulos.txt)"
-          if [ -z "$titulo" ]; then
-            echo "Nada a fazer: versão publicada não passa da máxima testada, ou a issue já existe."
+          titulos="$(php tools/vigiar_contrato.php openapi.json MANIFESTO.md titulos.txt tests/fixtures/contrato-nota-v0.15.0.json)"
+          if [ -z "$titulos" ]; then
+            echo "Nada a fazer: versão publicada não passa da máxima testada, campos da nota iguais aos da cópia do kit, ou a issue já existe."
             exit 0
           fi
           versao="$(php -r '$o = json_decode(file_get_contents("openapi.json"), true); echo $o["info"]["version"];')"
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "$titulo" --body "O contrato publicado no portal do desenvolvedor (https://docs.nfse.lideraweb.com) está na versão $versao, acima da máxima testada do MANIFESTO.md. Conferir o kit contra o contrato novo, rodar o ensaio e, se tudo estiver certo, subir api-maxima-testada."
+          printf '%s\n' "$titulos" | while IFS= read -r titulo; do
+            [ -z "$titulo" ] && continue
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$titulo" --body "O contrato publicado no portal do desenvolvedor (https://docs.nfse.lideraweb.com) está na versão $versao. O título diz o que a vigilância encontrou: versão acima da máxima testada do MANIFESTO.md, ou campos da nota diferentes da cópia guardada em tests/fixtures. Conferir o kit contra o contrato publicado (php tools/campos_do_contrato.php), rodar o ensaio e, se tudo estiver certo, atualizar a cópia ou subir api-maxima-testada."
+          done

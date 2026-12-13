@@ -102,3 +102,76 @@ function teste_vigilancia_workflow_sem_segredo()
         'workflow acessa outro repositório');
     confere(strpos(ler_do_kit('.github/workflows/pr.yml'), 'secrets.') === false, 'CI de PR usa segredo');
 }
+
+// Cópia dos campos da nota x contrato publicado na MESMA versão.
+function vigilancia_copia($versao, $campos)
+{
+    return json_encode(array('versao' => $versao, 'campos' => $campos));
+}
+
+function teste_vigilancia_confere_a_copia_do_contrato()
+{
+    $openapi = ler_do_kit('tests/fixtures/openapi-minimo.json');
+    $campos = campos_do_contrato($openapi);
+    $campos = $campos['campos'];
+    // Versões diferentes: não compara.
+    confere_igual(array('criar' => null), vigiar_decidir_copia($openapi, vigilancia_copia('9.8.6', array()), array()),
+        'versão diferente da cópia');
+    // Mesma versão e mesmos campos (em outra ordem): nada a fazer.
+    $invertidos = array_reverse($campos, true);
+    confere_igual(array('criar' => null), vigiar_decidir_copia($openapi, vigilancia_copia('9.8.7', $invertidos), array()),
+        'cópia igual ao publicado');
+    // Mesma versão, campos divergentes: abre issue, uma só.
+    $faltando = $campos;
+    unset($faltando['tipo']);
+    $r = vigiar_decidir_copia($openapi, vigilancia_copia('9.8.7', $faltando), array('outra'));
+    confere_igual(vigiar_titulo_copia('9.8.7'), $r['criar'], 'campo a menos na cópia');
+    $tipo = $campos;
+    $tipo['tipo'] = 'string';
+    $r = vigiar_decidir_copia($openapi, vigilancia_copia('v9.8.7', $tipo), array());
+    confere_igual(vigiar_titulo_copia('9.8.7'), $r['criar'], 'tipo diferente');
+    confere_igual(array('criar' => null), vigiar_decidir_copia($openapi, vigilancia_copia('9.8.7', $tipo),
+        array(vigiar_titulo_copia('9.8.7'))), 'issue já existe: não duplica');
+    confere(isset(vigiar_decidir_copia($openapi, 'x', array())['erro']), 'cópia ilegível');
+    confere(isset(vigiar_decidir_copia('{}', vigilancia_copia('9.8.7', $campos), array())['erro']), 'contrato ilegível');
+}
+
+function teste_vigilancia_linha_de_comando_com_a_copia()
+{
+    $dir = sys_get_temp_dir() . '/vigia' . getmypid();
+    @mkdir($dir);
+    file_put_contents("$dir/titulos.txt", "");
+    file_put_contents("$dir/manifesto.md", vigilancia_manifesto('v9.8.7'));
+    file_put_contents("$dir/copia.json", vigilancia_copia('9.8.7', array('idOperacao' => 'string')));
+    list($codigo, $saida) = executar_php(array('tools/vigiar_contrato.php', 'tests/fixtures/openapi-minimo.json',
+        "$dir/manifesto.md", "$dir/titulos.txt", "$dir/copia.json"));
+    confere_igual(0, $codigo, 'vigilância com cópia: ' . $saida);
+    confere_igual(vigiar_titulo_copia('9.8.7'), trim($saida), 'issue de divergência');
+    list($codigo, $saida) = executar_php(array('tools/vigiar_contrato.php', 'tests/fixtures/openapi-minimo.json',
+        "$dir/manifesto.md", "$dir/titulos.txt"));
+    confere_igual(array(0, ''), array($codigo, trim($saida)), 'sem cópia, só a regra da versão');
+    foreach (array('titulos.txt', 'manifesto.md', 'copia.json') as $arquivo) {
+        unlink("$dir/$arquivo");
+    }
+    rmdir($dir);
+}
+
+function teste_vigilancia_workflow_usa_a_copia_do_kit()
+{
+    $yml = ler_do_kit('.github/workflows/vigilancia-contrato.yml');
+    $copias = glob(raiz_do_kit() . '/tests/fixtures/contrato-nota-v*.json');
+    confere(count($copias) === 1, 'uma cópia do contrato no kit');
+    confere(strpos($yml, 'tests/fixtures/' . basename($copias[0])) !== false, 'workflow passa a cópia do kit à vigilância');
+}
+
+// actions/checkout com runtime atual: a v4 roda em Node 20, obsoleto. A v7
+// roda em Node 24.
+function teste_workflows_checkout_sem_node_20()
+{
+    foreach (array('.github/workflows/pr.yml', '.github/workflows/vigilancia-contrato.yml') as $arquivo) {
+        $yml = ler_do_kit($arquivo);
+        preg_match_all('#uses:\s*actions/checkout@(\S+)#', $yml, $m);
+        confere(count($m[1]) === 1, "$arquivo: um checkout");
+        confere_igual('v7', $m[1][0], "$arquivo: actions/checkout na major atual");
+    }
+}

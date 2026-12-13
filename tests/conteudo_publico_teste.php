@@ -244,8 +244,28 @@ function teste_publico_ddl_sem_token_e_chaves_novas_desligadas()
 // Em prosa (comentário, mensagem, documentação) a API se chama API LideraNota.
 // O nome interno só fica em identificador técnico: lwnfse_*, LWNFSE_*,
 // X-Lwnfse-Token, nomes de arquivo e de aplicação (lwnfse_core.sql,
-// lwnfseEventoGrid) e o registro 'lwnfse' da tabela api. A palavra solta,
-// sem letra, dígito, _, - ou / encostados, é prosa.
+// lwnfseEventoGrid), o registro 'lwnfse' da tabela api, e só na linha
+// (5, 'lwnfse', ...) do DDL, e o endereço do repositório da API, e só no
+// teste dos workflows, que confere que eles não o acessam. A palavra
+// solta, sem letra, dígito, _ ou - encostados, é prosa.
+//
+// Devolve a linha do primeiro uso em prosa, ou null.
+function publico_nome_interno_em_prosa($arquivo, $texto)
+{
+    if ($arquivo === 'banco/lwnfse_core.sql') {
+        // Registro da tabela api: só o INSERT da linha 5.
+        $texto = preg_replace("/^(\s*\(5,\s*)'lwnfse'(,)/m", "$1'xxxxxx'$2", $texto);
+    }
+    if ($arquivo === 'tests/vigilancia_teste.php') {
+        // O teste dos workflows procura o endereço do repositório da API.
+        $texto = str_replace("'LideraWeb/lwnfse'", "'LideraWeb/xxxxxx'", $texto);
+    }
+    if (preg_match('/(?<![A-Za-z0-9_\-])lwnfse(?![A-Za-z0-9_\-]|\.[A-Za-z])/i', $texto, $m, PREG_OFFSET_CAPTURE) === 1) {
+        return substr_count(substr($texto, 0, $m[0][1]), "\n") + 1;
+    }
+    return null;
+}
+
 function teste_publico_sem_nome_interno_em_prosa()
 {
     $proprio = 'tests/conteudo_publico_teste.php';
@@ -253,10 +273,47 @@ function teste_publico_sem_nome_interno_em_prosa()
         if ($arquivo === $proprio) {
             continue; // este arquivo contém o padrão procurado
         }
-        $texto = str_replace("'lwnfse'", "'xxxxxx'", $texto); // registro da tabela api
-        if (preg_match('/(?<![A-Za-z0-9_\-\/])lwnfse(?![A-Za-z0-9_\-]|\.[A-Za-z])/i', $texto, $m, PREG_OFFSET_CAPTURE) === 1) {
-            $linha = substr_count(substr($texto, 0, $m[0][1]), "\n") + 1;
+        $linha = publico_nome_interno_em_prosa($arquivo, $texto);
+        if ($linha !== null) {
             throw new FalhaDeTeste("$arquivo:$linha: nome interno em prosa (use API LideraNota)");
         }
+    }
+}
+
+// As duas brechas da primeira versão do teste não passam mais: o registro
+// entre aspas fora da linha do DDL e o endereço do repositório fora do
+// teste dos workflows. Identificadores técnicos continuam aceitos.
+function teste_publico_nome_interno_mutacoes()
+{
+    $reprovam = array(
+        'README.md' => "A API 'lwnfse' responde em JSON.",
+        'docs/migracao.md' => 'Veja https://github.com/LideraWeb/lwnfse para detalhes.',
+        'banco/lwnfse_core.sql' => "-- o registro 'lwnfse' da tabela api",
+        'banco/migracao-1.1.0.sql' => "  (5, 'lwnfse', 'API'),",
+        'tests/vigilancia_teste.php' => 'https://github.com/LideraWeb/lwnfse',
+        'CHANGELOG.md' => 'Chamadas à lwnfse.',
+        'biblioteca/lwNFSE_core.php' => '// erro da lwnfse',
+    );
+    foreach ($reprovam as $arquivo => $texto) {
+        confere(publico_nome_interno_em_prosa($arquivo, $texto) !== null, "deveria reprovar em $arquivo: $texto");
+    }
+    $passam = array(
+        'banco/lwnfse_core.sql' => "  (5, 'lwnfse', 'API de emissao de NFS-e Nacional');",
+        'tests/vigilancia_teste.php' => "confere(stripos(\$todos, 'LideraWeb/lwnfse') === false, 'x');",
+        'README.md' => 'lwnfse_versao(), LWNFSE_TOKEN_API, X-Lwnfse-Token, lwnfseEventoGrid, banco/lwnfse_core.sql, lwnfse-token',
+    );
+    foreach ($passam as $arquivo => $texto) {
+        confere(publico_nome_interno_em_prosa($arquivo, $texto) === null, "deveria passar em $arquivo: $texto");
+    }
+}
+
+// O guia de migração, o script de banco e a cópia do contrato entram na
+// varredura de conteúdo público como qualquer arquivo do kit.
+function teste_publico_varredura_inclui_guia_e_migracao()
+{
+    $varridos = array_keys(publico_arquivos_de_texto());
+    foreach (array('docs/migracao.md', 'banco/migracao-1.1.0.sql', 'docs/estrutura-das-aplicacoes.md',
+        'tests/fixtures/contrato-nota-v0.15.0.json', 'tools/campos_do_contrato.php') as $arquivo) {
+        confere(in_array($arquivo, $varridos, true), "$arquivo fora da varredura de conteúdo público");
     }
 }

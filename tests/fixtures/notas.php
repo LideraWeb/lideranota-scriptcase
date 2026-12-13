@@ -5,6 +5,11 @@
 // configuração. requisicoes-antes.json guarda o que a biblioteca ANTERIOR
 // ao kit 1.0.0 montava para cada caso: com as chaves novas desligadas, a
 // biblioteca do kit tem de montar exatamente o mesmo.
+//
+// requisicoes-1.0.0.json guarda o que a biblioteca do kit 1.0.0 montava
+// para cada caso combinado com cada configuração de
+// fixture_combinacoes_cfg(): sem as colunas novas da 1.1.0, a biblioteca
+// atual tem de montar exatamente o mesmo.
 
 function fixture_cfg_base()
 {
@@ -118,4 +123,109 @@ function fixture_casos()
     $casos['invalida'] = array($invalida, $cfg);
 
     return $casos;
+}
+
+// Combinações das chaves da apiDetalhe já testadas no kit 1.0.0 (ligadas,
+// desligadas e inválidas). Cada uma é somada à configuração do caso.
+function fixture_combinacoes_cfg()
+{
+    $vTotTrib = 'nfsvtottribfed,nfsvtottribest,nfsvtottribmun';
+    return array(
+        'sem_chaves' => array(),
+        'chaves_desligadas' => fixture_cfg_chaves_novas_desligadas(),
+        'reg_ap_trib_sn_1' => array('LWNFSE_ENVIAR_REG_AP_TRIB_SN' => '1', 'LWNFSE_REG_AP_TRIB_SN' => '1'),
+        'reg_ap_trib_sn_2' => array('LWNFSE_ENVIAR_REG_AP_TRIB_SN' => '1', 'LWNFSE_REG_AP_TRIB_SN' => '2'),
+        'reg_ap_trib_sn_3' => array('LWNFSE_ENVIAR_REG_AP_TRIB_SN' => '1', 'LWNFSE_REG_AP_TRIB_SN' => '3'),
+        'reg_ap_trib_sn_invalido' => array('LWNFSE_ENVIAR_REG_AP_TRIB_SN' => '1', 'LWNFSE_REG_AP_TRIB_SN' => '4'),
+        'im_sim' => array('LWNFSE_ENVIAR_IM' => 'sim'),
+        'im_sim_com_im' => array('LWNFSE_ENVIAR_IM' => 'sim', 'LWNFSE_INSCRICAO_MUNICIPAL' => '0012345'),
+        'im_nao_com_im' => array('LWNFSE_ENVIAR_IM' => 'nao', 'LWNFSE_INSCRICAO_MUNICIPAL' => '0012345'),
+        'im_sem_envio' => array('LWNFSE_INSCRICAO_MUNICIPAL' => '0012345'),
+        'im_invalida' => array('LWNFSE_ENVIAR_IM' => 'sim', 'LWNFSE_INSCRICAO_MUNICIPAL' => '1234567890123456'),
+        'im_envio_invalido' => array('LWNFSE_ENVIAR_IM' => 'talvez'),
+        'ibscbs_sim' => array('LWNFSE_IBSCBS_ENVIAR' => 'sim'),
+        'ibscbs_nao' => array('LWNFSE_IBSCBS_ENVIAR' => 'nao'),
+        'ibscbs_invalido' => array('LWNFSE_IBSCBS_ENVIAR' => '2'),
+        'p_tot_trib_sn' => array('LWNFSE_TOT_TRIB_FORMATO' => 'pTotTribSN', 'LWNFSE_P_TOT_TRIB_SN' => '6.5'),
+        'p_tot_trib_sn_invalido' => array('LWNFSE_TOT_TRIB_FORMATO' => 'pTotTribSN', 'LWNFSE_P_TOT_TRIB_SN' => '100.01'),
+        'p_tot_trib' => array('LWNFSE_TOT_TRIB_FORMATO' => 'pTotTrib', 'LWNFSE_P_TOT_TRIB_FED' => '13.45',
+            'LWNFSE_P_TOT_TRIB_EST' => '0', 'LWNFSE_P_TOT_TRIB_MUN' => '100.00'),
+        'p_tot_trib_incompleto' => array('LWNFSE_TOT_TRIB_FORMATO' => 'pTotTrib', 'LWNFSE_P_TOT_TRIB_FED' => '1',
+            'LWNFSE_P_TOT_TRIB_EST' => '2'),
+        'v_tot_trib' => array('LWNFSE_TOT_TRIB_FORMATO' => 'vTotTrib', 'LWNFSE_COLUNAS_V_TOT_TRIB' => $vTotTrib),
+        'v_tot_trib_colunas_invalidas' => array('LWNFSE_TOT_TRIB_FORMATO' => 'vTotTrib',
+            'LWNFSE_COLUNAS_V_TOT_TRIB' => 'nfsvtottribfed,nfsvtottribest'),
+        'tot_trib_formato_invalido' => array('LWNFSE_TOT_TRIB_FORMATO' => 'ambos'),
+        'todas_ligadas' => array('LWNFSE_ENVIAR_REG_AP_TRIB_SN' => '1', 'LWNFSE_REG_AP_TRIB_SN' => '2',
+            'LWNFSE_ENVIAR_IM' => 'sim', 'LWNFSE_INSCRICAO_MUNICIPAL' => '0012345',
+            'LWNFSE_IBSCBS_ENVIAR' => 'sim', 'LWNFSE_TOT_TRIB_FORMATO' => 'pTotTribSN',
+            'LWNFSE_P_TOT_TRIB_SN' => '0'),
+    );
+}
+
+// Colunas opcionais da nota (kit 1.1.0): as 30 da tabela notafiscal, a
+// chave do intermediário e os 11 alias da view.
+function fixture_colunas_novas()
+{
+    return array(
+        'nfsregaptribsn', 'nfsenviarim', 'nfsemitim', 'nfsibscbsenviar', 'nfsibscbscindop', 'nfsibscbscst',
+        'nfsibscbscclasstrib', 'nfstottribformato', 'nfsptottribsn', 'nfsptottribfed', 'nfsptottribest',
+        'nfsptottribmun', 'nfsvtottribfed', 'nfsvtottribest', 'nfsvtottribmun', 'nfstribissqn', 'nfstpimunidade',
+        'nfstpsusp', 'nfsnprocesso', 'nfstpretissqn', 'nfspiscofinscst', 'nfsvbcpiscofins', 'nfspaliqpis',
+        'nfspaliqcofins', 'nfsvpis', 'nfsvcofins', 'nfstpretpiscofins', 'nfsvretcp', 'nfsvretirrf', 'nfsvretcsll',
+        'nfs_itmpesid',
+    );
+}
+
+function fixture_alias_novos()
+{
+    return array('itmid', 'itmnome', 'itmcpfcnpj', 'itmemail', 'itmtelefone', 'itmcep', 'itmlogradouro', 'itmnumero',
+        'itmcomplemento', 'itmbairro', 'itmcodigomunicipio');
+}
+
+// Intermediário fictício completo (mesmos documentos de exemplo).
+function fixture_intermediario()
+{
+    return array(
+        'nfs_itmpesid' => '2', 'itmid' => '2', 'itmnome' => 'PESSOA FISICA EXEMPLO', 'itmcpfcnpj' => '123.456.789-09',
+        'itmemail' => 'pessoa@example.com', 'itmtelefone' => '+55 (31) 0000-0001', 'itmcep' => '32000-000',
+        'itmlogradouro' => 'Rua Exemplo', 'itmnumero' => '42', 'itmcomplemento' => 'Sala 2', 'itmbairro' => 'Centro',
+        'itmcodigomunicipio' => '3118601',
+    );
+}
+
+// Notas que, somadas, preenchem todas as colunas novas e todos os campos
+// do contrato. Os formatos do totTrib, a imunidade e a suspensão se
+// excluem na prática fiscal, por isso mais de uma nota.
+function fixture_notas_com_todas_as_colunas()
+{
+    $base = fixture_nota_base();
+    $base['pescomplemento'] = 'Conjunto 1';
+    $base['nfsinformacoes'] = 'Referente a novembro de 2026.';
+    $comum = array(
+        'nfsregaptribsn' => '2', 'nfsenviarim' => 'sim', 'nfsemitim' => '0012345',
+        'nfsibscbsenviar' => 'sim', 'nfsibscbscindop' => '020101', 'nfsibscbscst' => '000', 'nfsibscbscclasstrib' => '000001',
+        'nfspiscofinscst' => '01', 'nfsvbcpiscofins' => '1500.00', 'nfspaliqpis' => '0.65', 'nfspaliqcofins' => '3.00',
+        'nfsvpis' => '9.75', 'nfsvcofins' => '45.00', 'nfstpretpiscofins' => '0',
+        'nfsvretcp' => '0.00', 'nfsvretirrf' => '22.50', 'nfsvretcsll' => '15.00',
+    );
+    $cfg = array_merge(fixture_cfg_base(), fixture_cfg_chaves_novas_desligadas());
+
+    $imune = array_merge($base, $comum, fixture_intermediario(), array('nfsid' => '201',
+        'nfstottribformato' => 'pTotTribSN', 'nfsptottribsn' => '6.00',
+        'nfstribissqn' => '2', 'nfstpimunidade' => '3', 'nfstpretissqn' => '1'));
+    $suspensa = array_merge($base, $comum, array('nfsid' => '202',
+        'nfstottribformato' => 'pTotTrib', 'nfsptottribfed' => '13.45', 'nfsptottribest' => '0.00', 'nfsptottribmun' => '2.00',
+        'nfstribissqn' => '1', 'nfstpsusp' => '1', 'nfsnprocesso' => '000000000000000000000000000001'));
+    $valores = array_merge($base, $comum, array('nfsid' => '203',
+        'nfstottribformato' => 'vTotTrib', 'nfsvtottribfed' => '150.00', 'nfsvtottribest' => '0.00', 'nfsvtottribmun' => '30.00'));
+    // aliquotaSimples e issRetido: ISS retido no Simples, como no 1.0.0.
+    $casos = fixture_casos();
+    return array(
+        'imune_ptottribsn' => array($imune, $cfg),
+        'suspensa_ptottrib' => array($suspensa, $cfg),
+        'valores_vtottrib' => array($valores, $cfg),
+        'iss_retido_simples' => array($casos['iss_retido_simples'][0], array_merge($casos['iss_retido_simples'][1],
+            fixture_cfg_chaves_novas_desligadas())),
+    );
 }

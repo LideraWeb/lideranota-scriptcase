@@ -6,7 +6,8 @@ function teste_estrutura_do_repositorio()
     foreach (array('README.md', 'LICENSE', 'MANIFESTO.md', 'CHANGELOG.md', 'RESTRICOES-SCRIPTCASE.md',
         'banco/lwnfse_core.sql', 'biblioteca/lwNFSE_core.php', 'aplicacoes/botoes-e-aplicacoes.php',
         'docs/estrutura-das-aplicacoes.md', 'tools/scriptcase_lint.php', 'tools/colunas_do_ddl.php',
-        'tools/vigiar_contrato.php', 'tests/executar.php', '.github/workflows/pr.yml',
+        'tools/vigiar_contrato.php', 'tools/campos_do_contrato.php', 'docs/migracao.md', 'banco/migracao-1.1.0.sql',
+        'tests/executar.php', '.github/workflows/pr.yml',
         '.github/workflows/vigilancia-contrato.yml', '.github/pull_request_template.md', '.gitignore') as $arquivo) {
         confere(is_file(raiz_do_kit() . '/' . $arquivo), "falta $arquivo");
     }
@@ -46,4 +47,92 @@ function teste_readme()
         'scriptcase_lint.php --auto-teste') as $trecho) {
         confere(stripos($readme, $trecho) !== false, "README sem: $trecho");
     }
+}
+
+// T10/T11 — DDL 1.1.0: as colunas novas e os alias do intermediário, todos
+// opcionais, e a conferência 10.5. O documento de estrutura cita cada um.
+function teste_estrutura_ddl_colunas_novas_e_alias()
+{
+    require_once dirname(__DIR__) . '/tools/colunas_do_ddl.php';
+    $ddl = ler_do_kit('banco/lwnfse_core.sql');
+    $colunas = colunas_do_ddl($ddl);
+    confere_igual(31, count(fixture_colunas_novas()), 'colunas novas da nota');
+    confere_igual(11, count(fixture_alias_novos()), 'alias do intermediário');
+    foreach (array_merge(fixture_colunas_novas(), fixture_alias_novos()) as $nome) {
+        confere(in_array($nome, $colunas, true), "colunas_do_ddl() não conhece $nome");
+    }
+    foreach (fixture_colunas_novas() as $coluna) {
+        confere(preg_match('/^\s*`' . $coluna . '`\s+[A-Z]+(\(\d+(,\d+)?\))?\s+NULL\s+COMMENT\s+\'[^\']*\',?\s*$/m', $ddl) === 1,
+            "$coluna deve ser NULL, sem DEFAULT e com COMMENT");
+    }
+    confere(strpos($ddl, 'CONSTRAINT `fk_nfs_itm` FOREIGN KEY (`nfs_itmpesid`) REFERENCES `pessoa` (`pesid`)') !== false, 'FK do intermediário');
+    confere(strpos($ddl, 'KEY `idx_nfs_itm`    (`nfs_itmpesid`)') !== false, 'índice do intermediário');
+    confere(strpos($ddl, 'LEFT JOIN `pessoa` i ON nf.`nfs_itmpesid` = i.`pesid`') !== false, 'LEFT JOIN do intermediário');
+    confere(strpos($ddl, '-- 10.5 ') !== false, 'conferência 10.5');
+    preg_match('/-- 10\.5 .*?COLUMN_NAME IN \((.*?)\)/s', $ddl, $m);
+    preg_match_all("/'([a-z_]+)'/", $m[1], $lista);
+    $opcionais = array_values(array_diff(array_merge(fixture_colunas_novas(), fixture_alias_novos()), array('nfs_itmpesid')));
+    sort($opcionais);
+    $naConferencia = $lista[1];
+    sort($naConferencia);
+    confere_igual($opcionais, $naConferencia, 'conferência 10.5 lista as 41 colunas opcionais');
+    confere(strpos($ddl, 'Tem de devolver 32.') !== false, 'conferência 10.3 continua com 32');
+}
+
+function teste_estrutura_documento_cita_cada_coluna_nova()
+{
+    $doc = ler_do_kit('docs/estrutura-das-aplicacoes.md');
+    $mapa = lwnfse_mapa_campos();
+    $nomes = array_merge(fixture_colunas_novas(), fixture_alias_novos());
+    foreach ($mapa as $campo => $def) {
+        if ($def['leitura'] !== 'base') {
+            $nomes = array_merge($nomes, $def['colunas']);
+        }
+    }
+    foreach (array_unique($nomes) as $nome) {
+        confere(strpos($doc, '`' . $nome . '`') !== false, "docs/estrutura-das-aplicacoes.md não cita $nome");
+    }
+    confere(strpos($doc, '## 8. Campos da nota por coluna') !== false, 'seção 8 do documento');
+}
+
+// T12 — Guia de migração: as nove seções, as duas origens, antes e depois,
+// a volta; o script de banco igual ao DDL nas colunas, na view e nas chaves.
+function teste_estrutura_guia_de_migracao()
+{
+    $guia = ler_do_kit('docs/migracao.md');
+    foreach (array('## 1. Antes de começar', '## 2. Banco de dados', '## 3. Troca da biblioteca',
+        '## 4. Botões e aplicações', '## 5. Blank do webhook', '## 6. Formulário da nota',
+        '## 7. Regeração de todas as aplicações', '## 8. Conferência depois da migração',
+        '## 9. Volta à versão anterior') as $secao) {
+        confere(strpos($guia, $secao) !== false, "guia sem a seção: $secao");
+    }
+    foreach (array('2026-11-03.1', '2026-11-16.1-core', 'kit-1.0.0-core', 'kit-1.1.0-core', 'Antes:', 'Depois:',
+        'lwnfse_debug(true)', 'NULL', 'nfslwocorridoem', 'banco/migracao-1.1.0.sql', 'LEFT JOIN', 'v0.15.0') as $trecho) {
+        confere(strpos($guia, $trecho) !== false, "guia sem: $trecho");
+    }
+    foreach (fixture_colunas_novas() as $coluna) {
+        confere(strpos($guia, 'DROP COLUMN `' . $coluna . '`') !== false, "volta sem remover $coluna");
+    }
+    confere(strpos(ler_do_kit('README.md'), '(docs/migracao.md)') !== false, 'README aponta para o guia');
+}
+
+function teste_estrutura_script_de_migracao_igual_ao_ddl()
+{
+    $ddl = ler_do_kit('banco/lwnfse_core.sql');
+    $migracao = ler_do_kit('banco/migracao-1.1.0.sql');
+    foreach (fixture_colunas_novas() as $coluna) {
+        confere(preg_match('/^\s*`' . $coluna . '`\s+(.+?),?\s*$/m', $ddl, $d) === 1, "$coluna no DDL");
+        $definicao = str_replace("'", "''", rtrim($d[1], ','));
+        confere(strpos($migracao, "ADD COLUMN `$coluna` $definicao'") !== false, "migração de $coluna diferente do DDL");
+        confere(strpos($migracao, "COLUMN_NAME = '$coluna'") !== false, "migração de $coluna sem a guarda de coluna existente");
+    }
+    confere(strpos($migracao, "ADD COLUMN `nfslwocorridoem` CHAR(26) NULL") !== false, 'nfslwocorridoem criada se faltar');
+    $inicio = strpos($ddl, 'CREATE OR REPLACE VIEW');
+    $view = substr($ddl, $inicio, strpos($ddl, ';', $inicio) - $inicio + 1);
+    confere(strpos($migracao, $view) !== false, 'view da migração diferente da do DDL');
+    confere(preg_match('/INSERT IGNORE INTO `apiDetalhe`/', $migracao) === 1, 'chaves com INSERT IGNORE');
+    preg_match_all("/\(5, '(LWNFSE_[A-Z_]+)'/", substr($migracao, strpos($migracao, 'INSERT IGNORE')), $chaves);
+    confere_igual(array_keys(fixture_cfg_chaves_novas_desligadas()), $chaves[1], 'chaves da apiDetalhe da migração');
+    confere(stripos($migracao, 'DROP ') === false && stripos($migracao, 'MODIFY') === false
+        && stripos($migracao, 'UPDATE ') === false && stripos($migracao, 'DELETE') === false, 'migração não apaga nem altera dado existente');
 }

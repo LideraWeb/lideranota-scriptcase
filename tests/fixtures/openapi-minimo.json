@@ -1,0 +1,61 @@
+{
+    "openapi": "3.0.3",
+    "info": { "title": "Contrato mínimo de teste", "version": "9.8.7" },
+    "paths": {
+        "/lotes": {
+            "post": {
+                "requestBody": { "$ref": "#/components/requestBodies/Lote" }
+            }
+        },
+        "/notas": {
+            "get": { "responses": {} }
+        }
+    },
+    "components": {
+        "requestBodies": {
+            "Lote": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "notas": { "type": "array", "items": { "$ref": "#/components/schemas/Nota" } }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "schemas": {
+            "Nota": {
+                "type": "object",
+                "properties": {
+                    "idOperacao": { "type": "string" },
+                    "valores": {
+                        "allOf": [
+                            { "$ref": "#/components/schemas/ValoresBase" },
+                            { "type": "object", "properties": { "issRetido": { "type": "boolean" } } }
+                        ]
+                    },
+                    "pessoa": { "$ref": "#/components/schemas/Pessoa" },
+                    "tipo": { "enum": [1, 2] },
+                    "opcional": { "type": ["string", "null"] }
+                }
+            },
+            "ValoresBase": {
+                "type": "object",
+                "properties": {
+                    "valorServico": { "type": "number" },
+                    "totTrib": { "type": "object", "properties": { "pTotTribSN": { "type": "string" } } }
+                }
+            },
+            "Pessoa": {
+                "type": "object",
+                "properties": {
+                    "documento": { "type": "string" },
+                    "endereco": { "type": "object", "properties": { "cep": { "type": "string" } } }
+                }
+            }
+        }
+    }
+}

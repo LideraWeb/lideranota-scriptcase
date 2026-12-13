@@ -71,3 +71,26 @@ function teste_manifesto_compatibilidade()
         confere(stripos($texto, $regra) !== false, "MANIFESTO.md sem a regra de $regra");
     }
 }
+
+// O guia de migração e o script de banco citam várias versões de
+// propósito e ficam fora da lista de peças.
+function teste_versao_guia_e_migracao_fora_das_pecas()
+{
+    foreach (array('docs/migracao.md', 'banco/migracao-1.1.0.sql') as $arquivo) {
+        confere(!in_array($arquivo, versao_pecas(), true), "$arquivo não é peça");
+        confere(is_file(raiz_do_kit() . '/' . $arquivo), "falta $arquivo");
+    }
+}
+
+// Mutação: uma peça com versão diferente da do manifesto reprova.
+function teste_versao_mutacao_reprova()
+{
+    $versao = manifesto('versao-kit');
+    $partes = explode('.', $versao);
+    $partes[2] = (string) ((int) $partes[2] + 1);
+    $outra = implode('.', $partes);
+    foreach (versao_pecas() as $peca) {
+        $mutado = preg_replace('/' . preg_quote($versao, '/') . '/', $outra, ler_do_kit($peca), 1);
+        confere(versao_citadas($mutado) !== array($versao), "$peca com $outra deveria reprovar");
+    }
+}
