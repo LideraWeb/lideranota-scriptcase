@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     container: php:8.2-cli
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Verificador — auto-teste
         run: php tools/scriptcase_lint.php --auto-teste

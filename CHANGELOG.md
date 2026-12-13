@@ -3,6 +3,61 @@
 Todas as mudanças relevantes do kit ficam registradas aqui, da mais nova
 para a mais antiga. Cada entrada diz a versão da API que motivou a mudança.
 
+## [1.1.0] — pré-lançamento
+
+Exige a API LideraNota `v0.15.0` ou superior (máxima testada: `v0.15.0`).
+Versão minor: tudo o que entra é opcional, e um sistema que não usa nada
+de novo envia exatamente a mesma requisição da versão anterior.
+
+### Origem
+
+Até aqui o kit levava por nota só parte dos campos da nota do contrato da
+API `v0.15.0`: alguns só vinham da `apiDetalhe`, valendo para todas as
+notas, e outros (ISSQN de não optante, tributos federais, classificação
+IBS/CBS e intermediário) não eram enviados. Quem precisava deles numa nota
+emitia por fora do kit.
+
+### Mudanças (API `v0.15.0`)
+
+- **Todos os campos da nota, nota a nota.** Todo campo da nota de
+  `POST /v1/lotes`, exceto `idOperacao` (derivado da nota, para a
+  reemissão não duplicar), pode vir de uma coluna opcional de nome fixo da
+  `notafiscal_vw`: `emitente.*`, `ibsCbs.*` (inclusive os três códigos),
+  `valores.totTrib` em qualquer formato, `tribISSQN`, `tpImunidade`,
+  `exigSusp`, `tpRetISSQN`, `tribFed.piscofins` e as retenções federais.
+  Coluna ausente, `NULL` ou vazia não muda nada; preenchida, prevalece
+  sobre a `apiDetalhe` só naquela nota. Os valores vão como estão, sem
+  cálculo, conversão nem arredondamento; a validação local se limita ao
+  formato e às combinações que o próprio contrato exige. Nenhuma chave
+  nova na `apiDetalhe`. Detalhes em `docs/estrutura-das-aplicacoes.md`,
+  seção 8.
+- **Intermediário.** Nova coluna `nfs_itmpesid` (pessoa do mesmo cadastro
+  do tomador) e alias `itm*` na view, com `LEFT JOIN`. Com `tpRetISSQN`
+  na nota, `issRetido` deixa de ir, como pede o contrato.
+- **DDL.** 31 colunas novas em `notafiscal`, todas `NULL` e sem padrão,
+  chave estrangeira e índice do intermediário, view com os alias e a
+  conferência 10.5 (colunas opcionais que a view expõe). A view passa a
+  não ser gravável (por causa do `LEFT JOIN`): o formulário da nota é da
+  tabela, como sempre foi.
+- **Formulário da nota.** BLOCO 7 de `aplicacoes/botoes-e-aplicacoes.php`:
+  campos novos e lookup do intermediário, sem código novo. Os botões e as
+  blanks não mudam.
+- **Guia de migração** (`docs/migracao.md`) e script de banco
+  (`banco/migracao-1.1.0.sql`), para quem usa a biblioteca anterior ao kit
+  ou a versão anterior do kit.
+- **Cobertura do contrato.** Cópia dos campos da nota do contrato guardada
+  em `tests/fixtures/`, extraída por `tools/campos_do_contrato.php`, e
+  teste que falha se algum campo ficar sem fonte. A vigilância semanal
+  passa a conferir a cópia quando o contrato publicado chega à mesma
+  versão.
+- **Testes.** Regressão byte a byte contra a saída da versão anterior com
+  as colunas novas ausentes, `NULL` e vazias; teste de conteúdo público
+  mais estrito para o nome interno (registro da tabela `api` só na linha
+  do DDL; endereço de repositório só no teste dos workflows) e estendido
+  ao guia de migração.
+- **Workflows.** `actions/checkout` passa da v4 (Node 20, obsoleto) para a
+  v7 (Node 24).
+
 ## [1.0.0] — pré-lançamento
 
 Primeira versão publicada em repositório próprio, sob licença MIT. Exige a

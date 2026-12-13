@@ -5,7 +5,7 @@ por máquina (testes e vigilância do contrato): mantenha o formato
 `chave: valor`, uma por linha.
 
 ```manifesto
-versao-kit: 1.0.0
+versao-kit: 1.1.0
 api-minima: v0.15.0
 api-maxima-testada: v0.15.0
 ```
@@ -18,16 +18,21 @@ Todas as peças citam a mesma versão do kit. A biblioteca a devolve em
 | Peça | Arquivo | Como cita a versão |
 |---|---|---|
 | Banco de dados (DDL) | `banco/lwnfse_core.sql` | cabeçalho |
-| Biblioteca interna | `biblioteca/lwNFSE_core.php` | cabeçalho e `lwnfse_versao()` = `kit-1.0.0-core` |
+| Biblioteca interna | `biblioteca/lwNFSE_core.php` | cabeçalho e `lwnfse_versao()` = `kit-1.1.0-core` |
 | Código dos botões e das aplicações | `aplicacoes/botoes-e-aplicacoes.php` | cabeçalho |
 | Estrutura das aplicações | `docs/estrutura-das-aplicacoes.md` | cabeçalho |
 | Restrições do ScriptCase | `RESTRICOES-SCRIPTCASE.md` | cabeçalho |
 | Projeto ScriptCase exportado | `.zip` anexado à Release | nome do arquivo e `lwnfse_versao()` das aplicações |
 
+Ficam fora da lista de peças, porque citam mais de uma versão de
+propósito: o guia de migração (`docs/migracao.md`) e o script de banco que
+ele usa (`banco/migracao-1.1.0.sql`).
+
 ## Compatibilidade
 
 | Versão do kit | API mínima | API máxima testada |
 |---|---|---|
+| 1.1.0 | v0.15.0 | v0.15.0 |
 | 1.0.0 | v0.15.0 | v0.15.0 |
 
 "Máxima testada" é a versão mais alta da API em que o kit foi conferido.

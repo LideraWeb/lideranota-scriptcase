@@ -1,7 +1,7 @@
 # Kit de integração ScriptCase — LideraNota
 
-> **Pré-lançamento.** A versão **1.0.0** do kit exige a API LideraNota
-> `v0.15.0`, que ainda não está em produção. Enquanto isso, a 1.0.0 é
+> **Pré-lançamento.** A versão **1.1.0** do kit exige a API LideraNota
+> `v0.15.0`, que ainda não está em produção. Enquanto isso, a 1.1.0 é
 > publicada como *pre-release* e **não deve ser usada em produção**. Este
 > aviso sai quando a produção chegar à `v0.15.0`.
 
@@ -21,11 +21,13 @@ Mudanças de cada versão: [`CHANGELOG.md`](CHANGELOG.md).
 | Caminho | O que é |
 |---|---|
 | `banco/lwnfse_core.sql` | DDL do banco (MySQL 5.7+ ou MariaDB 10.3+), com a configuração inicial |
+| `banco/migracao-1.1.0.sql` | Script que leva um banco existente ao esquema desta versão |
 | `biblioteca/lwNFSE_core.php` | Biblioteca interna do projeto ScriptCase |
 | `aplicacoes/botoes-e-aplicacoes.php` | Código dos botões e das aplicações blank, para copiar e colar |
-| `docs/estrutura-das-aplicacoes.md` | Aplicações do projeto, fluxo e ordem de implantação |
+| `docs/estrutura-das-aplicacoes.md` | Aplicações do projeto, fluxo, ordem de implantação e campos da nota por coluna |
+| `docs/migracao.md` | Guia de migração de uma instalação existente para esta versão |
 | `RESTRICOES-SCRIPTCASE.md` | Armadilhas do ScriptCase e checklist antes de entregar código |
-| `tools/` | Verificador das armadilhas e extração das colunas do DDL |
+| `tools/` | Verificador das armadilhas, extração das colunas do DDL e dos campos do contrato |
 | `tests/` | Testes do kit (PHP puro) |
 
 O projeto ScriptCase exportado (`.zip`) é anexado a cada
@@ -50,10 +52,17 @@ O projeto ScriptCase exportado (`.zip`) é anexado a cada
 3. Preencha a tabela `empresa` e os parâmetros da `apiDetalhe`, começando
    pelo ambiente `homologacao`. Nunca grave token em arquivo versionado.
 4. Gere as aplicações e confira, em cada uma, que `lwnfse_versao()` devolve
-   `kit-1.0.0-core`.
+   `kit-1.1.0-core`.
 5. Siga a "Ordem de implantação" de `docs/estrutura-das-aplicacoes.md`.
 
 ## Atualização
+
+**Quem já usa a biblioteca ou o kit:** siga o guia de migração,
+[`docs/migracao.md`](docs/migracao.md). Ele cobre o banco, a troca da
+biblioteca, cada botão e aplicação, o formulário da nota, a regeração, a
+conferência depois da migração e a volta à versão anterior.
+
+Em resumo:
 
 1. Leia o `CHANGELOG.md` da versão nova e o `MANIFESTO.md` (API mínima).
 2. Troque a biblioteca `lwNFSE_core.php` no projeto.
@@ -65,9 +74,9 @@ O projeto ScriptCase exportado (`.zip`) é anexado a cada
 5. Atualize os trechos de `aplicacoes/botoes-e-aplicacoes.php` que o
    `CHANGELOG.md` apontar.
 
-Da série anterior (arquivos avulsos) para a 1.0.0: acrescente na
-`apiDetalhe` as chaves da seção "dados fiscais do prestador na nota" do
-DDL, todas desligadas, e regenere as aplicações.
+Para levar o banco ao esquema desta versão, use `banco/migracao-1.1.0.sql`
+conforme o guia: ele só acrescenta o que falta e nada muda no envio
+enquanto as colunas novas estiverem vazias.
 
 ## Aviso de versões novas
 
