@@ -1,0 +1,50 @@
+{
+    "_origem": "biblioteca 2026-11-16.1-core, anterior ao kit 1.0.0",
+    "casos": {
+        "cnpj_com_endereco": {
+            "ok": true,
+            "idOperacao": "LW-NFS-101",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-101\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "cpf_sem_endereco_com_informacoes": {
+            "ok": true,
+            "idOperacao": "LW-NFS-102",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-102\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"12345678909\",\"nome\":\"PESSOA FISICA EXEMPLO\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\"},\"informacoesComplementares\":\"Referente a novembro de 2026.\"}"
+        },
+        "iss_retido_simples": {
+            "ok": true,
+            "idOperacao": "LW-NFS-103",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-103\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":true,\"aliquotaSimples\":3.5},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "sem_tomador": {
+            "ok": true,
+            "idOperacao": "LW-NFS-104",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-104\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "reenvio_de_rejeitada": {
+            "ok": true,
+            "idOperacao": "LW-NFS-105-2",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-105-2\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "invalida": {
+            "ok": false,
+            "idOperacao": "LW-NFS-106",
+            "erros": [
+                {
+                    "campo": "servico.codigoTributacaoNacional",
+                    "mensagem": "Código de tributação nacional deve ter 6 dígitos."
+                },
+                {
+                    "campo": "servico.descricao",
+                    "mensagem": "Descrição do serviço é obrigatória."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-106\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"12\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        }
+    }
+}

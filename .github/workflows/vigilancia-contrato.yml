@@ -1,0 +1,37 @@
+name: Vigilância do contrato
+
+on:
+  schedule:
+    - cron: '0 11 * * 1'
+  workflow_dispatch:
+
+# Só o token automático do GitHub, com o mínimo: ler o código e abrir issue.
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar o contrato publicado
+        run: curl --fail --silent --show-error --location --max-time 60 -o openapi.json https://docs.nfse.lideraweb.com/referencia/openapi.json
+
+      - name: Listar issues existentes (abertas e fechadas)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 1000 --json title --jq '.[].title' > titulos.txt
+
+      - name: Decidir e abrir a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titulo="$(php tools/vigiar_contrato.php openapi.json MANIFESTO.md titulos.txt)"
+          if [ -z "$titulo" ]; then
+            echo "Nada a fazer: versão publicada não passa da máxima testada, ou a issue já existe."
+            exit 0
+          fi
+          versao="$(php -r '$o = json_decode(file_get_contents("openapi.json"), true); echo $o["info"]["version"];')"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$titulo" --body "O contrato publicado no portal do desenvolvedor (https://docs.nfse.lideraweb.com) está na versão $versao, acima da máxima testada do MANIFESTO.md. Conferir o kit contra o contrato novo, rodar o ensaio e, se tudo estiver certo, subir api-maxima-testada."

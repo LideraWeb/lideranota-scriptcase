@@ -1,0 +1,6 @@
+# Projeto ScriptCase exportado: só como anexo de Release, nunca no repositório.
+*.zip
+# Gerados localmente pelos comandos do README e da CI.
+colunas.txt
+openapi.json
+titulos.txt

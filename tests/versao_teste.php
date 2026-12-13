@@ -1,0 +1,73 @@
+<?php
+// T6/T7 — Uma única versão do kit: a do MANIFESTO.md. Toda peça a cita, e
+// nenhuma cita outra. Versões da API levam "v" (v0.15.0) e não entram aqui.
+
+function versao_pecas()
+{
+    return array(
+        'banco/lwnfse_core.sql',
+        'biblioteca/lwNFSE_core.php',
+        'aplicacoes/botoes-e-aplicacoes.php',
+        'docs/estrutura-das-aplicacoes.md',
+        'RESTRICOES-SCRIPTCASE.md',
+        'README.md',
+    );
+}
+
+// Números X.Y.Z sem "v" antes, fora de endereço IP, de número maior e de
+// CPF/CNPJ formatado (seguido de / ou - e dígito).
+function versao_citadas($texto)
+{
+    preg_match_all('/(?<![\w.])(\d+\.\d+\.\d+)(?![\w.]*\d)(?![\/\-]\d)/', $texto, $m);
+    return array_values(array_unique($m[1]));
+}
+
+function teste_versao_coerente_em_todas_as_pecas()
+{
+    $versao = manifesto('versao-kit');
+    confere(preg_match('/^\d+\.\d+\.\d+$/', $versao) === 1, 'versao-kit fora do formato X.Y.Z');
+    confere_igual('kit-' . $versao . '-core', lwnfse_versao(), 'lwnfse_versao()');
+    foreach (versao_pecas() as $peca) {
+        $citadas = versao_citadas(ler_do_kit($peca));
+        confere(in_array($versao, $citadas, true), "$peca não cita a versão $versao");
+        confere_igual(array($versao), $citadas, "$peca cita versão diferente da do manifesto");
+    }
+}
+
+function teste_versao_no_cabecalho_de_cada_peca()
+{
+    $versao = manifesto('versao-kit');
+    foreach (versao_pecas() as $peca) {
+        $cabecalho = implode("\n", array_slice(preg_split('/\R/', ler_do_kit($peca)), 0, 12));
+        confere(strpos($cabecalho, $versao) !== false, "cabeçalho de $peca sem a versão $versao");
+    }
+}
+
+function teste_versao_no_changelog()
+{
+    $versao = manifesto('versao-kit');
+    $changelog = ler_do_kit('CHANGELOG.md');
+    confere(preg_match('/^## \[(\d+\.\d+\.\d+)\]/m', $changelog, $m) === 1, 'CHANGELOG.md sem entrada de versão');
+    confere_igual($versao, $m[1], 'entrada mais recente do CHANGELOG.md');
+    $partes = preg_split('/^## \[/m', $changelog);
+    confere_igual(array($versao), versao_citadas($partes[1]), 'entrada mais recente do CHANGELOG.md cita outra versão');
+}
+
+function teste_manifesto_compatibilidade()
+{
+    confere(preg_match('/^v\d+\.\d+\.\d+$/', manifesto('api-minima')) === 1, 'api-minima fora do formato vX.Y.Z');
+    confere(preg_match('/^v\d+\.\d+\.\d+$/', manifesto('api-maxima-testada')) === 1, 'api-maxima-testada fora do formato vX.Y.Z');
+    confere_igual('v0.15.0', manifesto('api-minima'), 'API mínima da 1.x');
+    $min = vigiar_versao(manifesto('api-minima'));
+    $max = vigiar_versao(manifesto('api-maxima-testada'));
+    confere(vigiar_comparar($min, $max) <= 0, 'máxima testada abaixo da mínima');
+    $texto = ler_do_kit('MANIFESTO.md');
+    foreach (versao_pecas() as $peca) {
+        if ($peca !== 'README.md') {
+            confere(strpos($texto, $peca) !== false, "MANIFESTO.md não lista a peça $peca");
+        }
+    }
+    foreach (array('major', 'minor', 'patch') as $regra) {
+        confere(stripos($texto, $regra) !== false, "MANIFESTO.md sem a regra de $regra");
+    }
+}

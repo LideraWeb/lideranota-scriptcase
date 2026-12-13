@@ -1,0 +1,28 @@
+name: Verificador e testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    container: php:8.2-cli
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificador — auto-teste
+        run: php tools/scriptcase_lint.php --auto-teste
+
+      - name: Colunas do DDL
+        run: php tools/colunas_do_ddl.php banco/lwnfse_core.sql > colunas.txt
+
+      - name: Verificador — biblioteca e aplicações
+        run: php tools/scriptcase_lint.php biblioteca/ aplicacoes/ --campos-arquivo=colunas.txt
+
+      - name: Testes
+        run: php tests/executar.php
