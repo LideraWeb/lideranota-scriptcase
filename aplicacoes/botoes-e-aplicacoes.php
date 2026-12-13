@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // botoes-e-aplicacoes.php — códigos ScriptCase do kit de integração LideraNota
-// Kit 1.0.0 (biblioteca lwNFSE_core.php, lwnfse_versao() = kit-1.0.0-core)
+// Kit 1.1.0 (biblioteca lwNFSE_core.php, lwnfse_versao() = kit-1.1.0-core)
 // =====================================================================
 //
 // ESTE ARQUIVO NÃO RODA SOZINHO. É um caderno de trechos para copiar e
@@ -23,6 +23,8 @@
 //   BLOCO 4  lwnfse_danfe_pdf_blank
 //   BLOCO 5  lwnfse_xml_blank
 //   BLOCO 6  lwnfse_webhook_blank
+//   BLOCO 7  notafiscalForm — campos da nota por coluna e intermediário
+//            (só configuração do formulário; nenhum código novo)
 //
 // ---------------------------------------------------------------------
 // O QUE VALE PARA TODOS
@@ -928,5 +930,65 @@ if (!$r['ok']) {
 lwb_responder(200, 'ok');
 
 // ===== FIM DO BLOCO 6 =====
+
+
+// =====================================================================
+// ===== BLOCO 7 — notafiscalForm, campos da nota por coluna =====
+// =====================================================================
+//
+// Este bloco NÃO tem código para colar: os campos novos se configuram na
+// interface do ScriptCase, no próprio notafiscalForm (Campos > Novo
+// campo, ou sincronizando a tabela). Os botões dos blocos 1 a 3 não
+// mudam: a biblioteca lê as colunas pela notafiscal_vw.
+//
+// 7.1 O formulário é da TABELA notafiscal, não da view. A notafiscal_vw
+//     tem LEFT JOIN com pessoa para o intermediário e não é gravável.
+//
+// 7.2 Campos novos, todos OPCIONAIS. Vazio = a nota sai como sempre
+//     saiu. Preenchido = o campo vai só nesta nota e prevalece sobre a
+//     apiDetalhe. Formato, valor que desliga e perfil do prestador de
+//     cada um: docs/estrutura-das-aplicacoes.md, seção 8.
+//
+//     Emitente        nfsregaptribsn (0 a 3), nfsenviarim (sim/nao),
+//                     nfsemitim (texto)
+//     Total dos       nfstottribformato (pTotTribSN, pTotTrib, vTotTrib
+//     tributos        ou nenhum), nfsptottribsn, nfsptottribfed,
+//                     nfsptottribest, nfsptottribmun, nfsvtottribfed,
+//                     nfsvtottribest, nfsvtottribmun
+//     ISSQN           nfstribissqn, nfstpimunidade, nfstpsusp,
+//                     nfsnprocesso, nfstpretissqn
+//     PIS/COFINS e    nfspiscofinscst, nfsvbcpiscofins, nfspaliqpis,
+//     retenções       nfspaliqcofins, nfsvpis, nfsvcofins,
+//     federais        nfstpretpiscofins, nfsvretcp, nfsvretirrf,
+//                     nfsvretcsll
+//     IBS/CBS         nfsibscbsenviar (sim/nao), nfsibscbscindop,
+//                     nfsibscbscst, nfsibscbscclasstrib
+//     Intermediário   nfs_itmpesid
+//
+//     Sugestão de tipo no ScriptCase: os sim/nao e os formatos do
+//     totTrib como Seleção com uma opção em branco; códigos (CST,
+//     cClassTrib, nProcesso) como Texto, sem máscara que tire zero à
+//     esquerda; valores e percentuais como Decimal com ponto e 2 casas.
+//
+// 7.3 CAMPO VAZIO TEM DE GRAVAR NULL. Se o formulário gravar 0 ou 0.00
+//     num campo numérico deixado em branco, a nota muda: nfsregaptribsn
+//     = 0 desliga o regApTribSN da apiDetalhe e nfstpretpiscofins = 0
+//     declara "retido 0" ao fisco. Depois de configurar o formulário,
+//     salve uma nota com todos os campos novos em branco e confira no
+//     banco que eles ficaram NULL (docs/migracao.md, seção 8).
+//
+// 7.4 Intermediário: campo nfs_itmpesid com lookup de pessoa, igual ao
+//     do tomador (nfs_pesid). SQL do lookup:
+//
+//         SELECT pesid, pesnome FROM pessoa WHERE pesativo = 1 ORDER BY pesnome
+//
+//     Opcional, com opção em branco: sem intermediário, nada muda.
+//
+// 7.5 Nenhum evento novo é necessário. Se você acrescentar um (por
+//     exemplo, onValidate), nenhuma variável pode ter nome de campo:
+//     $nfsvretcp, $itmnome e afins estão proibidas (RESTRICOES-SCRIPTCASE.md,
+//     item 2). Use $lw... ou um nome descritivo.
+//
+// ===== FIM DO BLOCO 7 =====
 
 ?>

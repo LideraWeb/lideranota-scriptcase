@@ -1,7 +1,7 @@
 -- =====================================================================
 -- lwnfse_core — projeto de referência para emissão de NFS-e Nacional
--- Kit de integração LideraNota 1.0.0 (biblioteca lwNFSE_core.php,
--- lwnfse_versao() = kit-1.0.0-core; edição sem envio de e-mail)
+-- Kit de integração LideraNota 1.1.0 (biblioteca lwNFSE_core.php,
+-- lwnfse_versao() = kit-1.1.0-core; edição sem envio de e-mail)
 --
 -- Estrutura MÍNIMA e funcional: só o necessário para emitir, acompanhar,
 -- cancelar e entregar NFS-e. Serve de base para adaptação.
@@ -33,6 +33,23 @@
 --             pesbairro, pescep, pescodigomunicipio
 --   serviço   ctncodigo, ctmcodigo, nbscodigo
 --
+--   OPCIONAIS — campos da nota por coluna. Nenhuma é exigida: coluna
+--   ausente na view, NULL ou vazia mantém o envio de sempre; preenchida,
+--   leva o campo do contrato só naquela nota (ver
+--   docs/estrutura-das-aplicacoes.md, seção 8, e a conferência 10.5).
+--   nota      nfsregaptribsn, nfsenviarim, nfsemitim, nfsibscbsenviar,
+--             nfsibscbscindop, nfsibscbscst, nfsibscbscclasstrib,
+--             nfstottribformato, nfsptottribsn, nfsptottribfed,
+--             nfsptottribest, nfsptottribmun, nfsvtottribfed,
+--             nfsvtottribest, nfsvtottribmun, nfstribissqn,
+--             nfstpimunidade, nfstpsusp, nfsnprocesso, nfstpretissqn,
+--             nfspiscofinscst, nfsvbcpiscofins, nfspaliqpis,
+--             nfspaliqcofins, nfsvpis, nfsvcofins, nfstpretpiscofins,
+--             nfsvretcp, nfsvretirrf, nfsvretcsll
+--   intermediário  itmid, itmnome, itmcpfcnpj, itmemail, itmtelefone,
+--             itmcep, itmlogradouro, itmnumero, itmcomplemento,
+--             itmbairro, itmcodigomunicipio
+--
 -- CONTRATO DE ESCRITA (colunas que a biblioteca atualiza em notafiscal)
 --
 --   nfsstatus, nfslwstatus, nfslwnotaid, nfslwloteid, nfsidoperacao,
@@ -63,7 +80,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- =====================================================================
 --
 -- A biblioteca lê todos os seus parâmetros daqui, nunca de constante no
--- código. api_id 5 = API LideraNota (registro 'lwnfse' da tabela api).
+-- código. api_id 5 = API LideraNota (registro inserido na seção 8).
 
 CREATE TABLE `api` (
   `apiid`        INT AUTO_INCREMENT PRIMARY KEY,
@@ -210,6 +227,46 @@ CREATE TABLE `notafiscal` (
   `nfsctmcodigo`    VARCHAR(3)    NULL,
   `nfsnbscodigo`    VARCHAR(12)   NULL,
 
+  -- ---- campos da nota por coluna (opcionais) ----------------------
+  -- Todas NULL e sem DEFAULT: NULL (ou vazio) = não informada, e a nota
+  -- sai como sempre saiu. Preenchida, a coluna leva o campo do contrato
+  -- só nesta nota e prevalece sobre a apiDetalhe. Os valores vão como
+  -- estão, sem conversão nem arredondamento. A biblioteca nunca grava
+  -- estas colunas. Mapa completo: docs/estrutura-das-aplicacoes.md, seção 8.
+  `nfsregaptribsn`      TINYINT       NULL COMMENT 'emitente.regApTribSN: 1, 2 ou 3; 0 desliga na nota',
+  `nfsenviarim`         VARCHAR(3)    NULL COMMENT 'emitente.enviarInscricaoMunicipal: sim ou nao',
+  `nfsemitim`           VARCHAR(20)   NULL COMMENT 'emitente.inscricaoMunicipal, 1 a 15 caracteres',
+  `nfsibscbsenviar`     VARCHAR(3)    NULL COMMENT 'ibsCbs.enviar: sim ou nao',
+  `nfsibscbscindop`     VARCHAR(6)    NULL COMMENT 'ibsCbs.codigoIndicadorOperacao, 6 digitos',
+  `nfsibscbscst`        VARCHAR(3)    NULL COMMENT 'ibsCbs.codigoSituacaoTributaria, 3 digitos',
+  `nfsibscbscclasstrib` VARCHAR(6)    NULL COMMENT 'ibsCbs.codigoClassificacaoTributaria, 6 digitos',
+  `nfstottribformato`   VARCHAR(10)   NULL COMMENT 'valores.totTrib: pTotTribSN, pTotTrib, vTotTrib ou nenhum',
+  `nfsptottribsn`       DECIMAL(5,2)  NULL COMMENT 'valores.totTrib.pTotTribSN, percentual',
+  `nfsptottribfed`      DECIMAL(5,2)  NULL COMMENT 'valores.totTrib.pTotTrib.pTotTribFed, percentual',
+  `nfsptottribest`      DECIMAL(5,2)  NULL COMMENT 'valores.totTrib.pTotTrib.pTotTribEst, percentual',
+  `nfsptottribmun`      DECIMAL(5,2)  NULL COMMENT 'valores.totTrib.pTotTrib.pTotTribMun, percentual',
+  `nfsvtottribfed`      DECIMAL(15,2) NULL COMMENT 'valores.totTrib.vTotTrib.vTotTribFed, em reais',
+  `nfsvtottribest`      DECIMAL(15,2) NULL COMMENT 'valores.totTrib.vTotTrib.vTotTribEst, em reais',
+  `nfsvtottribmun`      DECIMAL(15,2) NULL COMMENT 'valores.totTrib.vTotTrib.vTotTribMun, em reais',
+  `nfstribissqn`        TINYINT       NULL COMMENT 'valores.tribISSQN: 1, 2 ou 4',
+  `nfstpimunidade`      TINYINT       NULL COMMENT 'valores.tpImunidade: 1 a 5',
+  `nfstpsusp`           TINYINT       NULL COMMENT 'valores.exigSusp.tpSusp: 1 ou 2',
+  `nfsnprocesso`        VARCHAR(30)   NULL COMMENT 'valores.exigSusp.nProcesso, 30 digitos',
+  `nfstpretissqn`       TINYINT       NULL COMMENT 'valores.tpRetISSQN: 1, 2 ou 3; preenchida, issRetido nao vai',
+  `nfspiscofinscst`     VARCHAR(2)    NULL COMMENT 'valores.tribFed.piscofins.CST, 2 digitos',
+  `nfsvbcpiscofins`     DECIMAL(15,2) NULL COMMENT 'valores.tribFed.piscofins.vBCPisCofins, em reais',
+  `nfspaliqpis`         DECIMAL(4,2)  NULL COMMENT 'valores.tribFed.piscofins.pAliqPis, percentual',
+  `nfspaliqcofins`      DECIMAL(4,2)  NULL COMMENT 'valores.tribFed.piscofins.pAliqCofins, percentual',
+  `nfsvpis`             DECIMAL(15,2) NULL COMMENT 'valores.tribFed.piscofins.vPis, em reais',
+  `nfsvcofins`          DECIMAL(15,2) NULL COMMENT 'valores.tribFed.piscofins.vCofins, em reais',
+  `nfstpretpiscofins`   TINYINT       NULL COMMENT 'valores.tribFed.piscofins.tpRetPisCofins: 0 a 9',
+  `nfsvretcp`           DECIMAL(15,2) NULL COMMENT 'valores.tribFed.vRetCP, em reais',
+  `nfsvretirrf`         DECIMAL(15,2) NULL COMMENT 'valores.tribFed.vRetIRRF, em reais',
+  `nfsvretcsll`         DECIMAL(15,2) NULL COMMENT 'valores.tribFed.vRetCSLL, em reais',
+  -- Intermediário: outra pessoa do mesmo cadastro, escolhida por lookup
+  -- no formulário da nota, como o tomador. A view a expõe com os alias itm*.
+  `nfs_itmpesid`        INT           NULL COMMENT 'intermediario, pessoa.pesid',
+
   -- ---- controle local ---------------------------------------------
   -- 'Gerada' -> pronta para emitir. A biblioteca só considera pendente
   -- a nota cujo nfsstatus NÃO esteja em Autorizado/Cancelado/Cancelada.
@@ -248,9 +305,11 @@ CREATE TABLE `notafiscal` (
   -- A busca do webhook entra por estas duas.
   KEY `idx_nfs_notaid` (`nfslwnotaid`),
   KEY `idx_nfs_idop`   (`nfsidoperacao`),
+  KEY `idx_nfs_itm`    (`nfs_itmpesid`),
   CONSTRAINT `fk_nfs_emp` FOREIGN KEY (`nfs_empid`) REFERENCES `empresa` (`empid`),
   CONSTRAINT `fk_nfs_pes` FOREIGN KEY (`nfs_pesid`) REFERENCES `pessoa` (`pesid`),
-  CONSTRAINT `fk_nfs_srv` FOREIGN KEY (`nfs_srvid`) REFERENCES `servico` (`srvid`)
+  CONSTRAINT `fk_nfs_srv` FOREIGN KEY (`nfs_srvid`) REFERENCES `servico` (`srvid`),
+  CONSTRAINT `fk_nfs_itm` FOREIGN KEY (`nfs_itmpesid`) REFERENCES `pessoa` (`pesid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
@@ -285,6 +344,12 @@ CREATE TABLE `lwnfse_evento` (
 -- O tomador vem por JOIN com pessoa. Se você precisar que a nota guarde
 -- o tomador como estava na emissão (rigor fiscal), copie os campos para
 -- colunas nfspes* e troque o JOIN por elas aqui.
+--
+-- As colunas opcionais da nota chegam pela nf.*. O intermediário vem por
+-- LEFT JOIN com pessoa (alias i), com os alias itm*: LEFT JOIN mantém uma
+-- linha por nota, com ou sem intermediário. Nota sem intermediário traz
+-- itmid NULL, e a biblioteca não envia o grupo. O retrato da emissão vale
+-- para ele como para o tomador.
 
 CREATE OR REPLACE VIEW `notafiscal_vw` AS
 SELECT nf.*,
@@ -295,10 +360,22 @@ SELECT nf.*,
        p.`peslogradouro`, p.`pesnumero`, p.`pescomplemento`, p.`pesbairro`,
        p.`pesmunicipio`, p.`pescodigomunicipio`, p.`pesuf`, p.`pescep`,
        p.`pespais`, p.`pesemail`, p.`pestelefone`,
-       e.`empnome`, e.`empcnpj`, e.`empfantasia`
+       e.`empnome`, e.`empcnpj`, e.`empfantasia`,
+       i.`pesid` AS `itmid`,
+       i.`pesnome` AS `itmnome`,
+       i.`pescpfcnpj` AS `itmcpfcnpj`,
+       i.`pesemail` AS `itmemail`,
+       i.`pestelefone` AS `itmtelefone`,
+       i.`pescep` AS `itmcep`,
+       i.`peslogradouro` AS `itmlogradouro`,
+       i.`pesnumero` AS `itmnumero`,
+       i.`pescomplemento` AS `itmcomplemento`,
+       i.`pesbairro` AS `itmbairro`,
+       i.`pescodigomunicipio` AS `itmcodigomunicipio`
   FROM `notafiscal` nf
   JOIN `pessoa`  p ON nf.`nfs_pesid` = p.`pesid`
-  JOIN `empresa` e ON nf.`nfs_empid` = e.`empid`;
+  JOIN `empresa` e ON nf.`nfs_empid` = e.`empid`
+  LEFT JOIN `pessoa` i ON nf.`nfs_itmpesid` = i.`pesid`;
 
 
 -- =====================================================================
@@ -443,3 +520,24 @@ SELECT nfsid, nfsstatus, nfscompetencia, nfsvalortotal, pesnome
   FROM `notafiscal_vw`
  WHERE nfsstatus NOT IN ('Autorizado','Cancelado','Cancelada')
  ORDER BY nfsid;
+
+-- 10.5 Quais colunas OPCIONAIS da nota a view expõe? Nenhuma é exigida:
+--      a consulta só lista. A view deste DDL expõe as 41 (30 da nota e os
+--      11 alias do intermediário); a de um sistema existente expõe as que
+--      ele quiser usar. Coluna fora da lista = campo enviado como sempre.
+SELECT COLUMN_NAME AS coluna_opcional
+  FROM information_schema.COLUMNS
+ WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'notafiscal_vw'
+   AND COLUMN_NAME IN (
+     'nfsregaptribsn','nfsenviarim','nfsemitim','nfsibscbsenviar',
+     'nfsibscbscindop','nfsibscbscst','nfsibscbscclasstrib',
+     'nfstottribformato','nfsptottribsn','nfsptottribfed','nfsptottribest',
+     'nfsptottribmun','nfsvtottribfed','nfsvtottribest','nfsvtottribmun',
+     'nfstribissqn','nfstpimunidade','nfstpsusp','nfsnprocesso',
+     'nfstpretissqn','nfspiscofinscst','nfsvbcpiscofins','nfspaliqpis',
+     'nfspaliqcofins','nfsvpis','nfsvcofins','nfstpretpiscofins',
+     'nfsvretcp','nfsvretirrf','nfsvretcsll',
+     'itmid','itmnome','itmcpfcnpj','itmemail','itmtelefone','itmcep',
+     'itmlogradouro','itmnumero','itmcomplemento','itmbairro',
+     'itmcodigomunicipio')
+ ORDER BY ORDINAL_POSITION;

@@ -1,9 +1,9 @@
 # Estrutura das aplicações ScriptCase
 
 Projeto de referência do kit de integração LideraNota para emissão de
-NFS-e Nacional. Kit **1.0.0**.
+NFS-e Nacional. Kit **1.1.0**.
 Banco: `banco/lwnfse_core.sql` · Biblioteca: `biblioteca/lwNFSE_core.php`
-(`lwnfse_versao()` = `kit-1.0.0-core`) · Código das aplicações:
+(`lwnfse_versao()` = `kit-1.1.0-core`) · Código das aplicações:
 `aplicacoes/botoes-e-aplicacoes.php`
 
 > Edição **core**: a biblioteca completa menos o envio de nota por
@@ -141,6 +141,10 @@ Os três códigos estão em `aplicacoes/botoes-e-aplicacoes.php`, blocos 1 a 3.
 Campos do segundo grupo (`nfslw*`, `nfsapi*`) ficam **somente leitura**:
 são escrita da biblioteca.
 
+O formulário é da tabela `notafiscal`, não da view. Os campos da nota por
+coluna (seção 8) e o lookup do intermediário (`nfs_itmpesid`) entram nele
+como campos opcionais: ver o BLOCO 7 de `aplicacoes/botoes-e-aplicacoes.php`.
+
 O cancelamento precisa de dois campos na tela — motivo com opções fixas e
 justificativa em texto livre — concatenados num só, porque a API tem um
 campo só e "Outros" sozinho tem 6 caracteres e seria recusado.
@@ -216,7 +220,7 @@ sem depender de consulta ao suporte.
 
 ---
 
-## 6. Dados fiscais do prestador na nota (kit 1.0.0)
+## 6. Dados fiscais do prestador na nota pela apiDetalhe
 
 Desde a versão `v0.15.0` da API, a nota pode levar dados fiscais do
 prestador que prevalecem sobre o cadastro dele na LideraNota, só para
@@ -252,6 +256,8 @@ Regras:
   view `notafiscal_vw` precisa expô-las). Coluna ausente ou vazia recusa a
   nota antes do envio.
 - `0` e vazio desligam a chave. Para enviar `false`, use `nao`.
+- Cada um desses campos também pode vir de uma coluna da própria nota, que
+  prevalece sobre a chave só naquela nota (seção 8).
 
 **Fonte dos dados fiscais.** A consulta e o webhook trazem
 `fonteDadosFiscais`, que diz, campo a campo, se o dado da nota autorizada
@@ -278,6 +284,157 @@ Sistema     Configurações da API · Eventos de webhook
 
 As três blanks de documento e a de webhook **não entram no menu**: são
 chamadas por URL ou por botão.
+
+---
+
+## 8. Campos da nota por coluna
+
+Todo campo da nota do contrato da API (`POST /v1/lotes`) pode ser informado
+nota a nota, por uma coluna **opcional** de nome fixo da `notafiscal_vw`.
+A única exceção é `idOperacao`, que continua derivado de `nfsid`
+(`lwnfse_id_operacao()`), porque a reemissão sem duplicar depende dele.
+
+Regra geral:
+
+- **Coluna vazia = como antes.** Coluna ausente na view, `NULL` ou vazia
+  não muda nada: vale a chave da `apiDetalhe` onde ela existe (seção 6);
+  onde não existe, o campo não vai. Uma view que não expõe nenhuma dessas
+  colunas continua funcionando sem alteração.
+- **Coluna preenchida prevalece** sobre a `apiDetalhe` só naquela nota,
+  campo a campo.
+- **Valor explícito desliga.** Nos campos de liga e desliga, o valor que
+  desliga (tabela abaixo) vence a chave ligada da `apiDetalhe`.
+- **Valores como estão.** A biblioteca não calcula, não soma, não converte
+  e não arredonda: decimal vai como o texto lido (`1500.00`, `0.00`),
+  enumeração vai como número só depois de conferida (`2a` é recusado),
+  código vai exatamente como gravado (sem tirar pontuação nem completar
+  zeros). Fora do formato, a nota é recusada antes do envio
+  (`VALIDACAO_LOCAL`), com o caminho do campo da API.
+- **Nunca gravadas pela biblioteca.** Nenhuma dessas colunas é escrita
+  pelo kit, nem com o que a API devolver: `lwnfse_gravar_resultado()`
+  grava só as colunas do contrato de escrita do DDL. `fonteDadosFiscais`
+  continua só informativo (seção 6).
+- **O kit não confere o perfil do prestador.** A coluna "perfil" diz a
+  quem o campo se aplica; quem confere é a API.
+
+Formatos: *decimal* é número sem sinal, com ponto, até 2 casas e sem zero à
+esquerda (`0`, `6.5`, `1500.00`), com o limite de dígitos inteiros
+indicado; *sim/nao* é `sim` ou `nao`, em minúsculas e sem acento (`0` e
+`1` são recusados de propósito: formulário que grava `0` em campo vazio
+não pode desligar nada em silêncio).
+
+### 8.1 Colunas da tabela `notafiscal`
+
+| Coluna | Campo da API | Tipo no DDL | Formato | Valor que desliga | Perfil do prestador |
+|---|---|---|---|---|---|
+| `nfsregaptribsn` | `emitente.regApTribSN` | `TINYINT` | `1`, `2` ou `3` | `0` | ME/EPP |
+| `nfsenviarim` | `emitente.enviarInscricaoMunicipal` | `VARCHAR(3)` | sim/nao | `nao` (envia `false`) | todos |
+| `nfsemitim` | `emitente.inscricaoMunicipal` | `VARCHAR(20)` | 1 a 15 caracteres, como estão | — | todos |
+| `nfsibscbsenviar` | `ibsCbs.enviar` | `VARCHAR(3)` | sim/nao | `nao` (envia `false`) | todos; `false` é recusado pela API para não optante |
+| `nfsibscbscindop` | `ibsCbs.codigoIndicadorOperacao` | `VARCHAR(6)` | 6 dígitos | — | todos |
+| `nfsibscbscst` | `ibsCbs.codigoSituacaoTributaria` | `VARCHAR(3)` | 3 dígitos | — | todos |
+| `nfsibscbscclasstrib` | `ibsCbs.codigoClassificacaoTributaria` | `VARCHAR(6)` | 6 dígitos | — | todos |
+| `nfstottribformato` | formato de `valores.totTrib` | `VARCHAR(10)` | `pTotTribSN`, `pTotTrib`, `vTotTrib` ou `nenhum` | `nenhum` | não optante e ME/EPP |
+| `nfsptottribsn` | `valores.totTrib.pTotTribSN` | `DECIMAL(5,2)` | decimal, até 3 dígitos inteiros | — | ME/EPP |
+| `nfsptottribfed` | `valores.totTrib.pTotTrib.pTotTribFed` | `DECIMAL(5,2)` | decimal, até 3 dígitos inteiros | — | não optante e ME/EPP |
+| `nfsptottribest` | `valores.totTrib.pTotTrib.pTotTribEst` | `DECIMAL(5,2)` | decimal, até 3 dígitos inteiros | — | não optante e ME/EPP |
+| `nfsptottribmun` | `valores.totTrib.pTotTrib.pTotTribMun` | `DECIMAL(5,2)` | decimal, até 3 dígitos inteiros | — | não optante e ME/EPP |
+| `nfsvtottribfed` | `valores.totTrib.vTotTrib.vTotTribFed` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfsvtottribest` | `valores.totTrib.vTotTrib.vTotTribEst` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfsvtottribmun` | `valores.totTrib.vTotTrib.vTotTribMun` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfstribissqn` | `valores.tribISSQN` | `TINYINT` | `1`, `2` ou `4` | — | não optante |
+| `nfstpimunidade` | `valores.tpImunidade` | `TINYINT` | `1` a `5` | — | não optante |
+| `nfstpsusp` | `valores.exigSusp.tpSusp` | `TINYINT` | `1` ou `2` | — | não optante |
+| `nfsnprocesso` | `valores.exigSusp.nProcesso` | `VARCHAR(30)` | 30 dígitos | — | não optante |
+| `nfstpretissqn` | `valores.tpRetISSQN` | `TINYINT` | `1`, `2` ou `3` | — | não optante |
+| `nfspiscofinscst` | `valores.tribFed.piscofins.CST` | `VARCHAR(2)` | CST do PIS/COFINS, 2 dígitos | — | não optante e ME/EPP |
+| `nfsvbcpiscofins` | `valores.tribFed.piscofins.vBCPisCofins` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfspaliqpis` | `valores.tribFed.piscofins.pAliqPis` | `DECIMAL(4,2)` | decimal, até 2 dígitos inteiros | — | não optante e ME/EPP |
+| `nfspaliqcofins` | `valores.tribFed.piscofins.pAliqCofins` | `DECIMAL(4,2)` | decimal, até 2 dígitos inteiros | — | não optante e ME/EPP |
+| `nfsvpis` | `valores.tribFed.piscofins.vPis` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfsvcofins` | `valores.tribFed.piscofins.vCofins` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfstpretpiscofins` | `valores.tribFed.piscofins.tpRetPisCofins` | `TINYINT` | `0` a `9` | — | não optante e ME/EPP |
+| `nfsvretcp` | `valores.tribFed.vRetCP` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfsvretirrf` | `valores.tribFed.vRetIRRF` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfsvretcsll` | `valores.tribFed.vRetCSLL` | `DECIMAL(15,2)` | decimal, em reais | — | não optante e ME/EPP |
+| `nfs_itmpesid` | intermediário (pessoa) | `INT`, chave estrangeira `fk_nfs_itm` para `pessoa`, índice `idx_nfs_itm` | `pesid` de uma pessoa | vazio = sem intermediário | não optante |
+
+Todas são `NULL` e sem valor padrão. Num sistema existente, uma view pode
+expor `VARCHAR` no lugar de `DECIMAL`, desde que no formato decimal acima.
+
+### 8.2 Alias do intermediário na view
+
+O intermediário é uma pessoa do mesmo cadastro do tomador, ligada à nota
+por `nfs_itmpesid` e exposta pela view com `LEFT JOIN pessoa i` (uma linha
+por nota, com ou sem intermediário):
+
+| Alias | Coluna de `pessoa` | Campo da API |
+|---|---|---|
+| `itmid` | `pesid` | presença do intermediário |
+| `itmnome` | `pesnome` | `intermediario.nome` |
+| `itmcpfcnpj` | `pescpfcnpj` | `intermediario.documento` |
+| `itmemail` | `pesemail` | `intermediario.email` |
+| `itmtelefone` | `pestelefone` | `intermediario.telefone` |
+| `itmcep` | `pescep` | `intermediario.endereco.cep` |
+| `itmlogradouro` | `peslogradouro` | `intermediario.endereco.logradouro` |
+| `itmnumero` | `pesnumero` | `intermediario.endereco.numero` |
+| `itmcomplemento` | `pescomplemento` | `intermediario.endereco.complemento` |
+| `itmbairro` | `pesbairro` | `intermediario.endereco.bairro` |
+| `itmcodigomunicipio` | `pescodigomunicipio` | `intermediario.endereco.codigoMunicipio` |
+
+- O intermediário existe quando `itmid` vem preenchido. View sem esses
+  alias = sem intermediário = nada muda.
+- As normalizações são as do tomador: pontuação do documento, DDI do
+  telefone, texto Latin-1 no endereço; e-mail e telefone fora do formato
+  não vão.
+- O kit confere só o formato: documento com 11 dígitos (CPF) ou 14
+  caracteres com os 2 últimos numéricos (CNPJ, inclusive alfanumérico),
+  **sem** dígito verificador; nome preenchido; endereço completo ou
+  nenhum (CEP, logradouro, número, bairro e município, porque o objeto
+  `endereco` da API exige os cinco).
+- O kit **não** exige endereço do intermediário por ele ter CNPJ, não exige
+  intermediário com `tpRetISSQN = 3`, não compara a raiz do CNPJ com a do
+  prestador e não confere o país: isso fica com a API.
+
+### 8.3 Precedências e combinações
+
+| Campo | Regra |
+|---|---|
+| `emitente.regApTribSN` | `nfsregaptribsn` em `1`, `2` ou `3` vai na nota mesmo com `LWNFSE_ENVIAR_REG_AP_TRIB_SN` desligada; `0` desliga na nota, sem erro de configuração; vazia = seção 6. A coluna **não** muda a decisão da `aliquotaSimples`, que continua por `LWNFSE_REG_AP_TRIB_SN` |
+| `emitente.enviarInscricaoMunicipal` e `inscricaoMunicipal` | Envio = `nfsenviarim`; senão `true` se `nfsemitim` estiver preenchida; senão `LWNFSE_ENVIAR_IM`. IM, só com envio `true` = `nfsemitim`; senão `LWNFSE_INSCRICAO_MUNICIPAL`. `nfsenviarim = nao` com `nfsemitim` preenchida recusa a nota; com `nao`, a IM da `apiDetalhe` não vai |
+| `valores.totTrib` | `nfstottribformato` preenchida decide o formato **e todos os valores vêm só das colunas da nota**: `pTotTribSN` de `nfsptottribsn`; `pTotTrib` das três `nfsptottrib*`; `vTotTrib` das três `nfsvtottrib*`. Coluna exigida vazia recusa a nota. `nenhum` omite o `totTrib` mesmo com `LWNFSE_TOT_TRIB_FORMATO` ligada. Vazia = seção 6, inclusive o `vTotTrib` pelas colunas de `LWNFSE_COLUNAS_V_TOT_TRIB`. O formato nunca é deduzido das colunas preenchidas |
+| `valores.tpRetISSQN` e `issRetido` | Com `nfstpretissqn` preenchida, a nota **não leva** `issRetido`. Nota com ISS retido (a coluna de `LWNFSE_COLUNA_RETENCAO`, padrão `nfsiss_retido`) e `tpRetISSQN` diferente de `2` é recusada. `tpRetISSQN` não passa a exigir endereço do tomador nem intermediário |
+| `ibsCbs` | Envio = `nfsibscbsenviar`; senão `LWNFSE_IBSCBS_ENVIAR`. Os três códigos vêm só da nota. O objeto vai com o envio (se houver) e os códigos preenchidos; vazio, não vai |
+
+Combinações que o kit recusa antes do envio, porque o contrato da API não
+as aceita: `exigSusp` sem `tpSusp` e `nProcesso` juntos; ISS retido com
+`tpRetISSQN` diferente de `2`; endereço do intermediário incompleto;
+`totTrib` com formato fora da lista ou com esfera faltando; campo do
+`piscofins` sem o `CST`; CST do IBS/CBS sem `cClassTrib` (ou o contrário);
+`ibsCbs.enviar = false` com algum código; `enviarInscricaoMunicipal =
+false` com a inscrição. Todo o resto (perfil do prestador, imunidade,
+suspensão ou retenção incoerentes com outro campo, comparações com o valor
+do serviço, tabelas oficiais) fica com a API.
+
+### 8.4 Como ligar o `vTotTrib` por nota
+
+Preencha `nfstottribformato = vTotTrib` e as três colunas `nfsvtottribfed`,
+`nfsvtottribest` e `nfsvtottribmun`. Quem já guarda esses valores em
+colunas próprias as expõe na view com alias (`AS nfsvtottribfed` etc.).
+`LWNFSE_COLUNAS_V_TOT_TRIB` continua valendo só quando o formato vem da
+`apiDetalhe` (seção 6).
+
+### 8.5 Num sistema existente
+
+A `notafiscal_vw` de um sistema que já existe expõe só as colunas que ele
+quiser usar: as que faltarem são simplesmente não informadas. Depois de
+acrescentar colunas à tabela, recrie a view (`CREATE OR REPLACE VIEW`),
+mesmo que ela use `nf.*`: o MySQL fixa a lista de colunas quando a view é
+criada, e a coluna nova só aparece nela depois de recriada. A
+conferência 10.5 do DDL lista quais a view expõe. Para o intermediário, a
+view precisa do `LEFT JOIN` com a tabela de pessoas e dos 11 alias `itm*`.
+Para atualizar um banco, use `banco/migracao-1.1.0.sql` e o guia
+[`docs/migracao.md`](migracao.md).
 
 ---
 

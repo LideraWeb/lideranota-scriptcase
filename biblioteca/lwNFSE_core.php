@@ -2,7 +2,7 @@
 // lwNFSE_core.php — biblioteca interna ScriptCase do kit de integração
 // LideraNota (NFS-e Nacional).
 //
-// Kit 1.0.0. A versão é a mesma em todas as peças do kit e está declarada
+// Kit 1.1.0. A versão é a mesma em todas as peças do kit e está declarada
 // no MANIFESTO.md; lwnfse_versao() devolve kit-<versão>-core.
 //
 // EDIÇÃO "core": a biblioteca completa MENOS o envio de nota por e-mail
@@ -53,6 +53,12 @@
 //     LWNFSE_P_TOT_TRIB_FED/EST/MUN percentuais federal, estadual, municipal
 //     LWNFSE_COLUNAS_V_TOT_TRIB     três colunas da nota, em reais, separadas
 //                                   por vírgula: federal,estadual,municipal
+//
+// Campos da nota por coluna: todo campo da nota do contrato (exceto
+// idOperacao, derivado de nfsid) pode vir de uma coluna OPCIONAL, de nome
+// fixo, da notafiscal_vw (ver lwnfse_mapa_campos e a seção 6.2). Coluna
+// ausente, NULL ou vazia = nada muda; preenchida, prevalece sobre a
+// apiDetalhe só naquela nota. A biblioteca nunca grava essas colunas.
 //
 // REGRAS DO SCRIPTCASE QUE ESTA BIBLIOTECA SEGUE (ver RESTRICOES-SCRIPTCASE.md):
 // - Nenhuma variável pode ter nome de coluna. O ScriptCase reescreve QUALQUER
@@ -117,7 +123,7 @@ function lwnfse_entrada_registro()
 // de uma alteração continua rodando o snapshot antigo da biblioteca.
 function lwnfse_versao()
 {
-    return 'kit-1.0.0-core';
+    return 'kit-1.1.0-core';
 }
 
 // Id da API na tabela `api` cujos parâmetros ficam em `apiDetalhe`.
@@ -1035,6 +1041,67 @@ function lwnfse_iss_retido($nota, $cfg)
     return lwnfse_cfg_sim($cfg, 'LWNFSE_ISS_RETIDO', '0');
 }
 
+// Lê e normaliza uma pessoa da nota (tomador ou intermediário) pelas
+// colunas de prefixo $prefixo: pes (tomador) ou itm (intermediário, alias
+// da view). Só normaliza, como o kit sempre fez com o tomador: pontuação do
+// documento, DDI do telefone, Latin-1 no endereço, e-mail e telefone fora
+// do formato descartados. Não valida presença nem dígito verificador: isso
+// é de quem chama, porque as regras do tomador e do intermediário diferem.
+function lwnfse_pessoa_da_nota($nota, $prefixo)
+{
+    $p = array(
+        'documento' => lwnfse_documento(lwnfse_campo($nota, $prefixo . 'cpfcnpj', '')),
+        'nome' => lwnfse_texto_xml(lwnfse_campo($nota, $prefixo . 'nome', ''), 300),
+        'email' => '',
+        'telefone' => '',
+    );
+    $email = lwnfse_texto_latin1(lwnfse_campo($nota, $prefixo . 'email', ''), 80);
+    if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $p['email'] = $email;
+    }
+    $telefone = lwnfse_digitos(lwnfse_campo($nota, $prefixo . 'telefone', ''));
+    if (strlen($telefone) > 11 && substr($telefone, 0, 2) === '55') {
+        $telefone = substr($telefone, 2); // tira o DDI
+    }
+    if (strlen($telefone) === 10 || strlen($telefone) === 11) {
+        $p['telefone'] = $telefone;
+    }
+    $p['cep'] = lwnfse_digitos(lwnfse_campo($nota, $prefixo . 'cep', ''));
+    $p['codigoMunicipio'] = lwnfse_digitos(lwnfse_campo($nota, $prefixo . 'codigomunicipio', ''));
+    $p['logradouro'] = lwnfse_texto_latin1(lwnfse_campo($nota, $prefixo . 'logradouro', ''), 255);
+    $p['numero'] = lwnfse_texto_latin1(lwnfse_campo($nota, $prefixo . 'numero', ''), 60);
+    $p['bairro'] = lwnfse_texto_latin1(lwnfse_campo($nota, $prefixo . 'bairro', ''), 60);
+    // A API LideraNota não tem campo de UF: o município IBGE já a determina.
+    $p['complemento'] = lwnfse_texto_latin1(lwnfse_campo($nota, $prefixo . 'complemento', ''), 156);
+    $p['temEndereco'] = ($p['cep'] . $p['codigoMunicipio'] . $p['logradouro'] . $p['numero'] . $p['bairro']) !== '';
+    return $p;
+}
+
+// Objeto da pessoa no corpo da nota (tomador ou intermediario), na ordem
+// de chaves que o kit sempre usou. O endereço vai quando algum dos cinco
+// campos obrigatórios dele foi preenchido.
+function lwnfse_pessoa_objeto($p)
+{
+    $objeto = array('documento' => $p['documento'], 'nome' => $p['nome']);
+    if ($p['email'] !== '') {
+        $objeto['email'] = $p['email'];
+    }
+    if ($p['telefone'] !== '') {
+        $objeto['telefone'] = $p['telefone'];
+    }
+    if ($p['temEndereco']) {
+        $endereco = array(
+            'cep' => $p['cep'], 'logradouro' => $p['logradouro'], 'numero' => $p['numero'],
+            'bairro' => $p['bairro'], 'codigoMunicipio' => $p['codigoMunicipio'],
+        );
+        if ($p['complemento'] !== '') {
+            $endereco['complemento'] = $p['complemento'];
+        }
+        $objeto['endereco'] = $endereco;
+    }
+    return $objeto;
+}
+
 // Monta o NotaRequest. Devolve array('ok', 'nota', 'idOperacao', 'erros').
 // A validação local poupa ida e volta; a API LideraNota valida de novo.
 //
@@ -1135,34 +1202,18 @@ function lwnfse_montar_nota($nota, $cfg)
         $erros[] = array('campo' => 'tomador',
             'mensagem' => 'Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota.');
     } elseif (lwnfse_campo($nota, 'pesid') !== null) {
-        $documento = lwnfse_documento(lwnfse_campo($nota, 'pescpfcnpj', ''));
+        // Normalização comum ao tomador e ao intermediário; as regras de
+        // presença e de dígito verificador abaixo são só do tomador.
+        $pessoa = lwnfse_pessoa_da_nota($nota, 'pes');
+        $documento = $pessoa['documento'];
         $ehCnpj = (strlen($documento) === 14);
-        $nome = lwnfse_texto_xml(lwnfse_campo($nota, 'pesnome', ''), 300);
         if (!lwnfse_documento_valido($documento)) {
             $erros[] = array('campo' => 'tomador.documento', 'mensagem' => 'CPF/CNPJ do tomador ausente ou com dígito verificador inválido.');
         }
-        if ($nome === '') {
+        if ($pessoa['nome'] === '') {
             $erros[] = array('campo' => 'tomador.nome', 'mensagem' => 'Nome do tomador é obrigatório.');
         }
-        $tomador = array('documento' => $documento, 'nome' => $nome);
 
-        $email = lwnfse_texto_latin1(lwnfse_campo($nota, 'pesemail', ''), 80);
-        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $tomador['email'] = $email;
-        }
-        $telefone = lwnfse_digitos(lwnfse_campo($nota, 'pestelefone', ''));
-        if (strlen($telefone) > 11 && substr($telefone, 0, 2) === '55') {
-            $telefone = substr($telefone, 2); // tira o DDI
-        }
-        if (strlen($telefone) === 10 || strlen($telefone) === 11) {
-            $tomador['telefone'] = $telefone;
-        }
-
-        $cep = lwnfse_digitos(lwnfse_campo($nota, 'pescep', ''));
-        $codMunicipio = lwnfse_digitos(lwnfse_campo($nota, 'pescodigomunicipio', ''));
-        $logradouro = lwnfse_texto_latin1(lwnfse_campo($nota, 'peslogradouro', ''), 255);
-        $numero = lwnfse_texto_latin1(lwnfse_campo($nota, 'pesnumero', ''), 60);
-        $bairro = lwnfse_texto_latin1(lwnfse_campo($nota, 'pesbairro', ''), 60);
         // Endereço: obrigatório para tomador CNPJ e sempre que houver
         // retenção; opcional para CPF sem retenção, mas é tudo ou nada.
         // A API LideraNota recusa na recepção quando falta, sem consumir número de
@@ -1173,7 +1224,7 @@ function lwnfse_montar_nota($nota, $cfg)
         // operação está na lista da regra E0234 com o envio de IBS/CBS ligado.
         $exigirSempre = lwnfse_cfg_sim($cfg, 'LWNFSE_EXIGIR_TOMADOR_ENDERECO', '0');
         $exigeEndereco = ($ehCnpj || $issRetido || $exigirSempre);
-        $temEndereco = ($cep . $codMunicipio . $logradouro . $numero . $bairro) !== '';
+        $temEndereco = $pessoa['temEndereco'];
 
         if ($exigeEndereco && !$temEndereco) {
             if ($ehCnpj) {
@@ -1187,27 +1238,17 @@ function lwnfse_montar_nota($nota, $cfg)
         }
 
         if ($temEndereco) {
-            if (strlen($cep) !== 8) {
+            if (strlen($pessoa['cep']) !== 8) {
                 $erros[] = array('campo' => 'tomador.endereco.cep', 'mensagem' => 'CEP deve ter 8 dígitos.');
             }
-            if (strlen($codMunicipio) !== 7) {
+            if (strlen($pessoa['codigoMunicipio']) !== 7) {
                 $erros[] = array('campo' => 'tomador.endereco.codigoMunicipio', 'mensagem' => 'Código IBGE do município do tomador deve ter 7 dígitos.');
             }
-            if ($logradouro === '' || $numero === '' || $bairro === '') {
+            if ($pessoa['logradouro'] === '' || $pessoa['numero'] === '' || $pessoa['bairro'] === '') {
                 $erros[] = array('campo' => 'tomador.endereco', 'mensagem' => 'Logradouro, número e bairro são obrigatórios quando há endereço.');
             }
-            $endereco = array(
-                'cep' => $cep, 'logradouro' => $logradouro, 'numero' => $numero,
-                'bairro' => $bairro, 'codigoMunicipio' => $codMunicipio,
-            );
-            // A API LideraNota não tem campo de UF: o município IBGE já a determina.
-            $complemento = lwnfse_texto_latin1(lwnfse_campo($nota, 'pescomplemento', ''), 156);
-            if ($complemento !== '') {
-                $endereco['complemento'] = $complemento;
-            }
-            $tomador['endereco'] = $endereco;
         }
-        $requisicao['tomador'] = $tomador;
+        $requisicao['tomador'] = lwnfse_pessoa_objeto($pessoa);
     } elseif ($issRetido) {
         $erros[] = array('campo' => 'tomador', 'mensagem' => 'ISS retido exige tomador identificado.');
     } elseif (lwnfse_cfg_sim($cfg, 'LWNFSE_EXIGIR_TOMADOR_ENDERECO', '0')) {
@@ -1264,8 +1305,21 @@ function lwnfse_montar_nota($nota, $cfg)
 
     // Dados fiscais do prestador na nota. Chaves desligadas = nada muda.
     $fiscais = lwnfse_dados_fiscais_da_nota($nota, $cfg);
+    // Campos da nota por coluna (kit 1.1.0), aplicados por cima do
+    // resultado acima. Coluna ausente, NULL ou vazia = nada muda.
+    $fiscais = lwnfse_colunas_da_nota($nota, $cfg, $fiscais, $issRetido);
     foreach ($fiscais['erros'] as $erroFiscal) {
         $erros[] = $erroFiscal;
+    }
+    // Ordem do contrato dentro de valores: tribISSQN, tpImunidade,
+    // exigSusp e tpRetISSQN antes de totTrib; tribFed por último.
+    foreach ($fiscais['valores'] as $chaveValor => $valorDaNota) {
+        $requisicao['valores'][$chaveValor] = $valorDaNota;
+    }
+    if ($fiscais['omitirIssRetido']) {
+        // Com tpRetISSQN na nota, issRetido não vai: o contrato o torna
+        // opcional com tpRetISSQN e o proíbe com tpRetISSQN 3.
+        unset($requisicao['valores']['issRetido']);
     }
     if ($fiscais['emitente']) {
         $requisicao['emitente'] = $fiscais['emitente'];
@@ -1273,8 +1327,14 @@ function lwnfse_montar_nota($nota, $cfg)
     if ($fiscais['totTrib'] !== null) {
         $requisicao['valores']['totTrib'] = $fiscais['totTrib'];
     }
+    if ($fiscais['tribFed'] !== null) {
+        $requisicao['valores']['tribFed'] = $fiscais['tribFed'];
+    }
     if ($fiscais['ibsCbs'] !== null) {
         $requisicao['ibsCbs'] = $fiscais['ibsCbs'];
+    }
+    if ($fiscais['intermediario'] !== null) {
+        $requisicao['intermediario'] = $fiscais['intermediario'];
     }
 
     return array('ok' => count($erros) === 0, 'nota' => $requisicao,
@@ -1316,6 +1376,18 @@ function lwnfse_percentual_valido($valor)
     $inteiro = (int) $partes[0];
     $decimais = isset($partes[1]) ? $partes[1] : '';
     return $inteiro < 100 || ($inteiro === 100 && trim($decimais, '0') === '');
+}
+
+// Inscrição Municipal do contrato: valor literal, sem ajuste, de 1 a 15
+// caracteres UTF-8, não só espaços e sem caractere de controle.
+function lwnfse_im_valida($im)
+{
+    if (!is_string($im)) {
+        return false;
+    }
+    $tamanhoIm = preg_match_all('/./us', $im);
+    return !($tamanhoIm === false || $tamanhoIm < 1 || $tamanhoIm > 15 || trim($im) === ''
+        || preg_match('/[\x{0000}-\x{001F}\x{007F}]/u', $im) !== 0);
 }
 
 // Lê uma chave de três estados: '' ou '0' = desligada (null);
@@ -1362,11 +1434,7 @@ function lwnfse_dados_fiscais_da_nota($nota, $cfg)
         $r['emitente']['enviarInscricaoMunicipal'] = true;
         $im = (string) lwnfse_cfg($cfg, 'LWNFSE_INSCRICAO_MUNICIPAL', '');
         if ($im !== '') {
-            // Valor literal, sem ajuste: de 1 a 15 caracteres UTF-8, não só
-            // espaços e sem caractere de controle.
-            $tamanhoIm = preg_match_all('/./us', $im);
-            if ($tamanhoIm === false || $tamanhoIm < 1 || $tamanhoIm > 15 || trim($im) === ''
-                || preg_match('/[\x{0000}-\x{001F}\x{007F}]/u', $im) !== 0) {
+            if (!lwnfse_im_valida($im)) {
                 $r['erros'][] = array('campo' => 'emitente.inscricaoMunicipal',
                     'mensagem' => 'LWNFSE_INSCRICAO_MUNICIPAL deve ter de 1 a 15 caracteres válidos.');
             } else {
@@ -1437,6 +1505,554 @@ function lwnfse_dados_fiscais_da_nota($nota, $cfg)
             'mensagem' => 'LWNFSE_TOT_TRIB_FORMATO aceita vazio ou 0 (desligada), pTotTribSN, pTotTrib ou vTotTrib.');
     }
 
+    return $r;
+}
+
+// =====================================================================
+// 6.2 CAMPOS DA NOTA POR COLUNA (kit 1.1.0)
+// =====================================================================
+//
+// Todo campo da nota do contrato pode vir de uma coluna OPCIONAL, de nome
+// fixo, da notafiscal_vw. Coluna ausente na view, NULL ou vazia = não
+// informada: vale a chave da apiDetalhe onde ela existe; onde não existe,
+// o campo não vai. Coluna informada prevalece sobre a apiDetalhe só para
+// aquela nota. Nenhuma dessas colunas é gravada pela biblioteca.
+//
+// Os valores vão como lidos: quem calcula é o sistema do prestador. Nada
+// de float, round, number_format, soma ou conversão:
+//   decimal   texto canônico com ponto e até 2 casas (o DECIMAL do MySQL
+//             já chega ao PHP assim: "0.00", "1500.00")
+//   enum      texto com um dos valores da enumeração; vira inteiro só
+//             depois de conferido ("2a" é recusado, não vira 2)
+//   liga      sim = true, nao = false; 0 e 1 NÃO são aceitos, de
+//             propósito: formulário que grava 0 em campo vazio não pode
+//             desligar nada em silêncio
+//   codigo    exatamente como lido, sem trim, sem tirar pontuação, sem
+//             completar zeros
+// Valor fora do formato recusa a nota antes do envio (VALIDACAO_LOCAL),
+// com o caminho do campo do contrato.
+//
+// A validação local se limita ao formato e às combinações que o próprio
+// contrato exige (grupo com campos obrigatórios, um só formato de
+// totTrib, issRetido x tpRetISSQN, CST com cClassTrib, enviar = false com
+// código ou com Inscrição Municipal). Perfil do prestador, comparação com
+// o valor do serviço, tabelas oficiais e exigências de presença que a
+// Sefin decide ficam com a API.
+
+// Mapa campo do contrato -> fonte. Dados puros, um item por campo-folha da
+// nota do contrato (v0.15.0), sem introspecção. Serve à montagem, ao teste
+// de cobertura do contrato e ao documento de estrutura.
+//
+//   json     tipo JSON do campo no corpo (string, number, boolean)
+//   fonte    coluna (da nota), alias (da view), derivacao ou apiDetalhe
+//   colunas  colunas e alias que alimentam o campo (DDL do kit)
+//   coluna   coluna lida para o campo (só nos campos por coluna da 1.1.0)
+//   leitura  base (como o kit sempre leu), decimal, enum, liga, codigo,
+//            im ou pessoa (intermediário)
+function lwnfse_mapa_campos()
+{
+    static $mapa = null;
+    if ($mapa !== null) {
+        return $mapa;
+    }
+    $cstPisCofins = array('00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '49', '50', '51', '52',
+        '53', '54', '55', '56', '60', '61', '62', '63', '64', '65', '66', '67', '70', '71', '72', '73', '74',
+        '75', '98', '99');
+    $mapa = array(
+        // ---- campos que o kit já enviava por nota (não mudam) -----------
+        'idOperacao' => array('json' => 'string', 'fonte' => 'derivacao', 'colunas' => array('nfsid', 'nfsidoperacao', 'nfslwstatus'),
+            'leitura' => 'base', 'nota' => 'lwnfse_id_operacao(): LWNFSE_PREFIXO_ID_OPERACAO + nfsid + tentativa'),
+        'competencia' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfscompetencia'), 'leitura' => 'base'),
+        'tomador.documento' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pesid', 'pescpfcnpj'), 'leitura' => 'base'),
+        'tomador.nome' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pesnome'), 'leitura' => 'base'),
+        'tomador.email' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pesemail'), 'leitura' => 'base'),
+        'tomador.telefone' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pestelefone'), 'leitura' => 'base'),
+        'tomador.endereco.cep' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pescep'), 'leitura' => 'base'),
+        'tomador.endereco.logradouro' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('peslogradouro'), 'leitura' => 'base'),
+        'tomador.endereco.numero' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pesnumero'), 'leitura' => 'base'),
+        'tomador.endereco.complemento' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pescomplemento'), 'leitura' => 'base'),
+        'tomador.endereco.bairro' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pesbairro'), 'leitura' => 'base'),
+        'tomador.endereco.codigoMunicipio' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('pescodigomunicipio'), 'leitura' => 'base'),
+        'servico.codigoTributacaoNacional' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('ctncodigo'), 'leitura' => 'base'),
+        'servico.codigoTributacaoMunicipal' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('ctmcodigo'), 'leitura' => 'base'),
+        'servico.codigoNbs' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('nbscodigo'), 'leitura' => 'base'),
+        'servico.descricao' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsdescricao'), 'leitura' => 'base'),
+        'servico.codigoMunicipioPrestacao' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfscodmunicipio'), 'leitura' => 'base'),
+        'valores.valorServico' => array('json' => 'number', 'fonte' => 'coluna', 'colunas' => array('nfsvalortotal'), 'leitura' => 'base',
+            'nota' => 'convalor, quando a view a expõe, tem precedência'),
+        'valores.issRetido' => array('json' => 'boolean', 'fonte' => 'coluna', 'colunas' => array('nfsiss_retido'), 'leitura' => 'base',
+            'nota' => 'coluna de LWNFSE_COLUNA_RETENCAO; omitido quando a nota traz tpRetISSQN'),
+        'valores.aliquotaSimples' => array('json' => 'number', 'fonte' => 'coluna', 'colunas' => array('nfsaliquota'), 'leitura' => 'base'),
+        'informacoesComplementares' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsinformacoes'), 'leitura' => 'base'),
+
+        // ---- emitente (a coluna prevalece sobre a apiDetalhe) -------------
+        'emitente.regApTribSN' => array('json' => 'number', 'fonte' => 'coluna', 'colunas' => array('nfsregaptribsn'),
+            'coluna' => 'nfsregaptribsn', 'leitura' => 'enum', 'valores' => array('0', '1', '2', '3'),
+            'apiDetalhe' => array('LWNFSE_ENVIAR_REG_AP_TRIB_SN', 'LWNFSE_REG_AP_TRIB_SN')),
+        'emitente.inscricaoMunicipal' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsemitim'),
+            'coluna' => 'nfsemitim', 'leitura' => 'im', 'apiDetalhe' => array('LWNFSE_INSCRICAO_MUNICIPAL')),
+        'emitente.enviarInscricaoMunicipal' => array('json' => 'boolean', 'fonte' => 'coluna', 'colunas' => array('nfsenviarim'),
+            'coluna' => 'nfsenviarim', 'leitura' => 'liga', 'apiDetalhe' => array('LWNFSE_ENVIAR_IM')),
+
+        // ---- ISSQN de não optante -----------------------------------------
+        'valores.tribISSQN' => array('json' => 'number', 'fonte' => 'coluna', 'colunas' => array('nfstribissqn'),
+            'coluna' => 'nfstribissqn', 'leitura' => 'enum', 'valores' => array('1', '2', '4')),
+        'valores.tpImunidade' => array('json' => 'number', 'fonte' => 'coluna', 'colunas' => array('nfstpimunidade'),
+            'coluna' => 'nfstpimunidade', 'leitura' => 'enum', 'valores' => array('1', '2', '3', '4', '5')),
+        'valores.exigSusp.tpSusp' => array('json' => 'number', 'fonte' => 'coluna', 'colunas' => array('nfstpsusp'),
+            'coluna' => 'nfstpsusp', 'leitura' => 'enum', 'valores' => array('1', '2')),
+        'valores.exigSusp.nProcesso' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsnprocesso'),
+            'coluna' => 'nfsnprocesso', 'leitura' => 'codigo', 'padrao' => '/^[0-9]{30}$/', 'descricao' => '30 dígitos'),
+        'valores.tpRetISSQN' => array('json' => 'number', 'fonte' => 'coluna', 'colunas' => array('nfstpretissqn'),
+            'coluna' => 'nfstpretissqn', 'leitura' => 'enum', 'valores' => array('1', '2', '3')),
+
+        // ---- total aproximado dos tributos (um só formato por nota) -----
+        'valores.totTrib.vTotTrib.vTotTribFed' => array('json' => 'string', 'fonte' => 'coluna',
+            'colunas' => array('nfstottribformato', 'nfsvtottribfed'), 'coluna' => 'nfsvtottribfed', 'leitura' => 'decimal', 'inteiros' => 15,
+            'apiDetalhe' => array('LWNFSE_TOT_TRIB_FORMATO', 'LWNFSE_COLUNAS_V_TOT_TRIB')),
+        'valores.totTrib.vTotTrib.vTotTribEst' => array('json' => 'string', 'fonte' => 'coluna',
+            'colunas' => array('nfstottribformato', 'nfsvtottribest'), 'coluna' => 'nfsvtottribest', 'leitura' => 'decimal', 'inteiros' => 15,
+            'apiDetalhe' => array('LWNFSE_TOT_TRIB_FORMATO', 'LWNFSE_COLUNAS_V_TOT_TRIB')),
+        'valores.totTrib.vTotTrib.vTotTribMun' => array('json' => 'string', 'fonte' => 'coluna',
+            'colunas' => array('nfstottribformato', 'nfsvtottribmun'), 'coluna' => 'nfsvtottribmun', 'leitura' => 'decimal', 'inteiros' => 15,
+            'apiDetalhe' => array('LWNFSE_TOT_TRIB_FORMATO', 'LWNFSE_COLUNAS_V_TOT_TRIB')),
+        'valores.totTrib.pTotTrib.pTotTribFed' => array('json' => 'string', 'fonte' => 'coluna',
+            'colunas' => array('nfstottribformato', 'nfsptottribfed'), 'coluna' => 'nfsptottribfed', 'leitura' => 'decimal', 'inteiros' => 3,
+            'apiDetalhe' => array('LWNFSE_TOT_TRIB_FORMATO', 'LWNFSE_P_TOT_TRIB_FED')),
+        'valores.totTrib.pTotTrib.pTotTribEst' => array('json' => 'string', 'fonte' => 'coluna',
+            'colunas' => array('nfstottribformato', 'nfsptottribest'), 'coluna' => 'nfsptottribest', 'leitura' => 'decimal', 'inteiros' => 3,
+            'apiDetalhe' => array('LWNFSE_TOT_TRIB_FORMATO', 'LWNFSE_P_TOT_TRIB_EST')),
+        'valores.totTrib.pTotTrib.pTotTribMun' => array('json' => 'string', 'fonte' => 'coluna',
+            'colunas' => array('nfstottribformato', 'nfsptottribmun'), 'coluna' => 'nfsptottribmun', 'leitura' => 'decimal', 'inteiros' => 3,
+            'apiDetalhe' => array('LWNFSE_TOT_TRIB_FORMATO', 'LWNFSE_P_TOT_TRIB_MUN')),
+        'valores.totTrib.pTotTribSN' => array('json' => 'string', 'fonte' => 'coluna',
+            'colunas' => array('nfstottribformato', 'nfsptottribsn'), 'coluna' => 'nfsptottribsn', 'leitura' => 'decimal', 'inteiros' => 3,
+            'apiDetalhe' => array('LWNFSE_TOT_TRIB_FORMATO', 'LWNFSE_P_TOT_TRIB_SN')),
+
+        // ---- tributos federais ------------------------------------------
+        'valores.tribFed.piscofins.CST' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfspiscofinscst'),
+            'coluna' => 'nfspiscofinscst', 'leitura' => 'codigo', 'padrao' => '/^(' . implode('|', $cstPisCofins) . ')$/',
+            'descricao' => 'um dos CST do PIS/COFINS com 2 dígitos (' . implode(', ', $cstPisCofins) . ')'),
+        'valores.tribFed.piscofins.vBCPisCofins' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsvbcpiscofins'),
+            'coluna' => 'nfsvbcpiscofins', 'leitura' => 'decimal', 'inteiros' => 15),
+        'valores.tribFed.piscofins.pAliqPis' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfspaliqpis'),
+            'coluna' => 'nfspaliqpis', 'leitura' => 'decimal', 'inteiros' => 2),
+        'valores.tribFed.piscofins.pAliqCofins' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfspaliqcofins'),
+            'coluna' => 'nfspaliqcofins', 'leitura' => 'decimal', 'inteiros' => 2),
+        'valores.tribFed.piscofins.vPis' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsvpis'),
+            'coluna' => 'nfsvpis', 'leitura' => 'decimal', 'inteiros' => 15),
+        'valores.tribFed.piscofins.vCofins' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsvcofins'),
+            'coluna' => 'nfsvcofins', 'leitura' => 'decimal', 'inteiros' => 15),
+        'valores.tribFed.piscofins.tpRetPisCofins' => array('json' => 'number', 'fonte' => 'coluna', 'colunas' => array('nfstpretpiscofins'),
+            'coluna' => 'nfstpretpiscofins', 'leitura' => 'enum', 'valores' => array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9')),
+        'valores.tribFed.vRetCP' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsvretcp'),
+            'coluna' => 'nfsvretcp', 'leitura' => 'decimal', 'inteiros' => 15),
+        'valores.tribFed.vRetIRRF' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsvretirrf'),
+            'coluna' => 'nfsvretirrf', 'leitura' => 'decimal', 'inteiros' => 15),
+        'valores.tribFed.vRetCSLL' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsvretcsll'),
+            'coluna' => 'nfsvretcsll', 'leitura' => 'decimal', 'inteiros' => 15),
+
+        // ---- IBS/CBS ----------------------------------------------------
+        'ibsCbs.enviar' => array('json' => 'boolean', 'fonte' => 'coluna', 'colunas' => array('nfsibscbsenviar'),
+            'coluna' => 'nfsibscbsenviar', 'leitura' => 'liga', 'apiDetalhe' => array('LWNFSE_IBSCBS_ENVIAR')),
+        'ibsCbs.codigoIndicadorOperacao' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsibscbscindop'),
+            'coluna' => 'nfsibscbscindop', 'leitura' => 'codigo', 'padrao' => '/^[0-9]{6}$/', 'descricao' => '6 dígitos'),
+        'ibsCbs.codigoSituacaoTributaria' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsibscbscst'),
+            'coluna' => 'nfsibscbscst', 'leitura' => 'codigo', 'padrao' => '/^[0-9]{3}$/', 'descricao' => '3 dígitos'),
+        'ibsCbs.codigoClassificacaoTributaria' => array('json' => 'string', 'fonte' => 'coluna', 'colunas' => array('nfsibscbscclasstrib'),
+            'coluna' => 'nfsibscbscclasstrib', 'leitura' => 'codigo', 'padrao' => '/^[0-9]{6}$/', 'descricao' => '6 dígitos'),
+
+        // ---- intermediário (pessoa ligada à nota por nfs_itmpesid) ------
+        'intermediario.documento' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('nfs_itmpesid', 'itmid', 'itmcpfcnpj'), 'leitura' => 'pessoa'),
+        'intermediario.nome' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmnome'), 'leitura' => 'pessoa'),
+        'intermediario.email' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmemail'), 'leitura' => 'pessoa'),
+        'intermediario.telefone' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmtelefone'), 'leitura' => 'pessoa'),
+        'intermediario.endereco.cep' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmcep'), 'leitura' => 'pessoa'),
+        'intermediario.endereco.logradouro' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmlogradouro'), 'leitura' => 'pessoa'),
+        'intermediario.endereco.numero' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmnumero'), 'leitura' => 'pessoa'),
+        'intermediario.endereco.complemento' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmcomplemento'), 'leitura' => 'pessoa'),
+        'intermediario.endereco.bairro' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmbairro'), 'leitura' => 'pessoa'),
+        'intermediario.endereco.codigoMunicipio' => array('json' => 'string', 'fonte' => 'alias', 'colunas' => array('itmcodigomunicipio'), 'leitura' => 'pessoa'),
+    );
+    return $mapa;
+}
+
+// Lê a coluna de um campo do mapa, pela regra de leitura do campo.
+// Devolve array('informada' => bool, 'valor' => mixed, 'erro' => array|null).
+// Não informada = coluna ausente na linha, NULL ou ''.
+function lwnfse_ler_campo($nota, $campo)
+{
+    $mapa = lwnfse_mapa_campos();
+    $def = $mapa[$campo];
+    $coluna = $def['coluna'];
+    $r = array('informada' => false, 'valor' => null, 'erro' => null);
+    $bruto = lwnfse_campo($nota, $coluna);
+    if ($bruto === null) {
+        return $r;
+    }
+    $r['informada'] = true;
+    $texto = (string) $bruto;
+    $mensagem = null;
+
+    if ($def['leitura'] === 'decimal') {
+        $texto = trim($texto);
+        if (lwnfse_decimal_canonico($texto, $def['inteiros'])) {
+            $r['valor'] = $texto;
+        } else {
+            $mensagem = 'Coluna ' . $coluna . ' fora do formato: número sem sinal, com ponto, até 2 casas e até '
+                . $def['inteiros'] . ' dígitos antes do ponto, sem zero à esquerda (ex.: '
+                . ($def['inteiros'] >= 15 ? '1500.00' : '6.00') . '). O valor vai como está, sem conversão: '
+                . 'corrija na nota.';
+        }
+    } elseif ($def['leitura'] === 'enum') {
+        if (preg_match('/^[0-9]$/', $texto) === 1 && in_array($texto, $def['valores'], true)) {
+            $r['valor'] = (int) $texto;
+        } else {
+            $mensagem = 'Coluna ' . $coluna . ' aceita ' . implode(', ', $def['valores']) . '.';
+        }
+    } elseif ($def['leitura'] === 'liga') {
+        if ($texto === 'sim') {
+            $r['valor'] = true;
+        } elseif ($texto === 'nao') {
+            $r['valor'] = false;
+        } else {
+            $mensagem = 'Coluna ' . $coluna . ' aceita sim ou nao (minúsculas, sem acento); vazia vale a configuração.';
+        }
+    } elseif ($def['leitura'] === 'codigo') {
+        if (preg_match($def['padrao'], $texto) === 1) {
+            $r['valor'] = $texto;
+        } else {
+            $mensagem = 'Coluna ' . $coluna . ' fora do formato do contrato: ' . $def['descricao'] . ', exatamente como vai na nota.';
+        }
+    } elseif ($def['leitura'] === 'im') {
+        if (lwnfse_im_valida($texto)) {
+            $r['valor'] = $texto;
+        } else {
+            $mensagem = 'Coluna ' . $coluna . ' deve ter de 1 a 15 caracteres válidos.';
+        }
+    }
+    if ($mensagem !== null) {
+        $r['erro'] = array('campo' => $campo, 'mensagem' => $mensagem);
+    }
+    return $r;
+}
+
+// Tira de $erros os erros do campo $campo e dos campos abaixo dele.
+// Usado quando a coluna da nota prevalece sobre a chave da apiDetalhe: o
+// erro da chave deixa de valer para aquela nota.
+function lwnfse_erros_sem($erros, $campo)
+{
+    $restantes = array();
+    foreach ($erros as $erro) {
+        $nome = isset($erro['campo']) ? (string) $erro['campo'] : '';
+        if ($nome !== $campo && strpos($nome, $campo . '.') !== 0) {
+            $restantes[] = $erro;
+        }
+    }
+    return $restantes;
+}
+
+// Aplica as colunas da nota por cima do resultado de
+// lwnfse_dados_fiscais_da_nota(). Sem nenhuma coluna informada, devolve o
+// mesmo resultado, só com as chaves novas vazias.
+//
+// Devolve array('emitente' => array, 'totTrib' => array|null,
+// 'ibsCbs' => array|null, 'valores' => array, 'tribFed' => array|null,
+// 'intermediario' => array|null, 'omitirIssRetido' => bool,
+// 'erros' => array).
+function lwnfse_colunas_da_nota($nota, $cfg, $fiscais, $issRetido)
+{
+    $r = $fiscais;
+    $r['valores'] = array();
+    $r['tribFed'] = null;
+    $r['intermediario'] = null;
+    $r['omitirIssRetido'] = false;
+    $novos = array();
+
+    // --- emitente.regApTribSN: 1, 2 ou 3 vai mesmo com a chave desligada;
+    // 0 desliga na nota. Não muda a decisão da aliquotaSimples, que segue
+    // LWNFSE_REG_AP_TRIB_SN como sempre.
+    $emitente = $r['emitente'];
+    $lido = lwnfse_ler_campo($nota, 'emitente.regApTribSN');
+    if ($lido['informada']) {
+        $r['erros'] = lwnfse_erros_sem($r['erros'], 'emitente.regApTribSN');
+        unset($emitente['regApTribSN']);
+        if ($lido['erro'] !== null) {
+            $novos[] = $lido['erro'];
+        } elseif ($lido['valor'] !== 0) {
+            $emitente['regApTribSN'] = $lido['valor'];
+        }
+    }
+
+    // --- Inscrição Municipal. Envio = nfsenviarim; senão true se a nota
+    // traz a IM; senão LWNFSE_ENVIAR_IM. IM = nfsemitim; senão
+    // LWNFSE_INSCRICAO_MUNICIPAL; só vai com envio true.
+    $lidoEnviar = lwnfse_ler_campo($nota, 'emitente.enviarInscricaoMunicipal');
+    $lidoIm = lwnfse_ler_campo($nota, 'emitente.inscricaoMunicipal');
+    if ($lidoEnviar['informada'] || $lidoIm['informada']) {
+        $r['erros'] = lwnfse_erros_sem($r['erros'], 'emitente.enviarInscricaoMunicipal');
+        $r['erros'] = lwnfse_erros_sem($r['erros'], 'emitente.inscricaoMunicipal');
+        unset($emitente['enviarInscricaoMunicipal'], $emitente['inscricaoMunicipal']);
+        if ($lidoEnviar['erro'] !== null) {
+            $novos[] = $lidoEnviar['erro'];
+        }
+        if ($lidoIm['erro'] !== null) {
+            $novos[] = $lidoIm['erro'];
+        }
+        if ($lidoEnviar['erro'] === null && $lidoIm['erro'] === null) {
+            $enviar = $lidoEnviar['informada'] ? $lidoEnviar['valor'] : true;
+            if ($enviar === false && $lidoIm['informada']) {
+                $novos[] = array('campo' => 'emitente.enviarInscricaoMunicipal',
+                    'mensagem' => 'Coluna nfsenviarim = nao com nfsemitim preenchida: o contrato não aceita '
+                        . 'enviarInscricaoMunicipal false junto com a inscrição. Esvazie uma das duas.');
+            } else {
+                $emitente['enviarInscricaoMunicipal'] = $enviar;
+                if ($enviar === true) {
+                    if ($lidoIm['informada']) {
+                        $emitente['inscricaoMunicipal'] = $lidoIm['valor'];
+                    } else {
+                        $imConfig = (string) lwnfse_cfg($cfg, 'LWNFSE_INSCRICAO_MUNICIPAL', '');
+                        if ($imConfig !== '' && lwnfse_im_valida($imConfig)) {
+                            $emitente['inscricaoMunicipal'] = $imConfig;
+                        } elseif ($imConfig !== '') {
+                            $novos[] = array('campo' => 'emitente.inscricaoMunicipal',
+                                'mensagem' => 'LWNFSE_INSCRICAO_MUNICIPAL deve ter de 1 a 15 caracteres válidos.');
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // Ordem das chaves de emitente: a mesma de sempre.
+    $r['emitente'] = array();
+    foreach (array('regApTribSN', 'enviarInscricaoMunicipal', 'inscricaoMunicipal') as $chaveEmitente) {
+        if (array_key_exists($chaveEmitente, $emitente)) {
+            $r['emitente'][$chaveEmitente] = $emitente[$chaveEmitente];
+        }
+    }
+
+    // --- ISSQN de não optante, na ordem do contrato.
+    foreach (array('tribISSQN', 'tpImunidade') as $chaveValor) {
+        $lido = lwnfse_ler_campo($nota, 'valores.' . $chaveValor);
+        if ($lido['erro'] !== null) {
+            $novos[] = $lido['erro'];
+        } elseif ($lido['informada']) {
+            $r['valores'][$chaveValor] = $lido['valor'];
+        }
+    }
+    $lidoTpSusp = lwnfse_ler_campo($nota, 'valores.exigSusp.tpSusp');
+    $lidoProcesso = lwnfse_ler_campo($nota, 'valores.exigSusp.nProcesso');
+    if ($lidoTpSusp['informada'] || $lidoProcesso['informada']) {
+        // O grupo exigSusp do contrato exige os dois campos.
+        if (!$lidoTpSusp['informada']) {
+            $novos[] = array('campo' => 'valores.exigSusp.tpSusp',
+                'mensagem' => 'A suspensão da exigibilidade exige tpSusp e nProcesso juntos: preencha nfstpsusp.');
+        } elseif (!$lidoProcesso['informada']) {
+            $novos[] = array('campo' => 'valores.exigSusp.nProcesso',
+                'mensagem' => 'A suspensão da exigibilidade exige tpSusp e nProcesso juntos: preencha nfsnprocesso.');
+        }
+        if ($lidoTpSusp['erro'] !== null) {
+            $novos[] = $lidoTpSusp['erro'];
+        }
+        if ($lidoProcesso['erro'] !== null) {
+            $novos[] = $lidoProcesso['erro'];
+        }
+        if ($lidoTpSusp['informada'] && $lidoProcesso['informada']
+            && $lidoTpSusp['erro'] === null && $lidoProcesso['erro'] === null) {
+            $r['valores']['exigSusp'] = array('tpSusp' => $lidoTpSusp['valor'], 'nProcesso' => $lidoProcesso['valor']);
+        }
+    }
+    // tpRetISSQN informado: issRetido não vai. Retenção da nota (coluna de
+    // LWNFSE_COLUNA_RETENCAO) com tpRetISSQN diferente de 2 diverge.
+    $lido = lwnfse_ler_campo($nota, 'valores.tpRetISSQN');
+    if ($lido['erro'] !== null) {
+        $novos[] = $lido['erro'];
+    } elseif ($lido['informada']) {
+        $r['valores']['tpRetISSQN'] = $lido['valor'];
+        $r['omitirIssRetido'] = true;
+        if ($issRetido && $lido['valor'] !== 2) {
+            $novos[] = array('campo' => 'valores.tpRetISSQN',
+                'mensagem' => 'A nota está com ISS retido e nfstpretissqn = ' . $lido['valor']
+                    . ': com retenção pelo tomador, tpRetISSQN tem de ser 2. Corrija uma das duas.');
+        }
+    }
+
+    // --- valores.totTrib. nfstottribformato decide o formato da nota e
+    // todos os valores vêm só das colunas da nota, sem misturar com a
+    // apiDetalhe. Não se deduz o formato pelas colunas preenchidas.
+    $formatoDaNota = lwnfse_campo($nota, 'nfstottribformato');
+    if ($formatoDaNota !== null) {
+        $r['erros'] = lwnfse_erros_sem($r['erros'], 'valores.totTrib');
+        $r['totTrib'] = null;
+        $formatoDaNota = (string) $formatoDaNota;
+        $grupos = array(
+            'pTotTribSN' => array('valores.totTrib.pTotTribSN'),
+            'pTotTrib' => array('valores.totTrib.pTotTrib.pTotTribFed', 'valores.totTrib.pTotTrib.pTotTribEst',
+                'valores.totTrib.pTotTrib.pTotTribMun'),
+            'vTotTrib' => array('valores.totTrib.vTotTrib.vTotTribFed', 'valores.totTrib.vTotTrib.vTotTribEst',
+                'valores.totTrib.vTotTrib.vTotTribMun'),
+        );
+        if (isset($grupos[$formatoDaNota])) {
+            $grupo = array();
+            $mapa = lwnfse_mapa_campos();
+            foreach ($grupos[$formatoDaNota] as $campoTotTrib) {
+                $lido = lwnfse_ler_campo($nota, $campoTotTrib);
+                if (!$lido['informada']) {
+                    $novos[] = array('campo' => $campoTotTrib,
+                        'mensagem' => 'Coluna ' . $mapa[$campoTotTrib]['coluna'] . ' é obrigatória com nfstottribformato = '
+                            . $formatoDaNota . '.');
+                } elseif ($lido['erro'] !== null) {
+                    $novos[] = $lido['erro'];
+                } else {
+                    $partes = explode('.', $campoTotTrib);
+                    $grupo[$partes[count($partes) - 1]] = $lido['valor'];
+                }
+            }
+            if (count($grupo) === count($grupos[$formatoDaNota])) {
+                $r['totTrib'] = ($formatoDaNota === 'pTotTribSN') ? $grupo : array($formatoDaNota => $grupo);
+            }
+        } elseif ($formatoDaNota !== 'nenhum') {
+            $novos[] = array('campo' => 'valores.totTrib',
+                'mensagem' => 'Coluna nfstottribformato aceita pTotTribSN, pTotTrib, vTotTrib ou nenhum.');
+        }
+    }
+
+    // --- valores.tribFed: piscofins exige o CST; demais campos como lidos.
+    $tribFed = array();
+    $piscofins = array();
+    $algumPisCofins = false;
+    $temCst = false;
+    foreach (array('CST', 'vBCPisCofins', 'pAliqPis', 'pAliqCofins', 'vPis', 'vCofins', 'tpRetPisCofins') as $chavePis) {
+        $lido = lwnfse_ler_campo($nota, 'valores.tribFed.piscofins.' . $chavePis);
+        if (!$lido['informada']) {
+            continue;
+        }
+        $algumPisCofins = true;
+        if ($chavePis === 'CST') {
+            $temCst = true;
+        }
+        if ($lido['erro'] !== null) {
+            $novos[] = $lido['erro'];
+        } else {
+            $piscofins[$chavePis] = $lido['valor'];
+        }
+    }
+    if ($algumPisCofins && !$temCst) {
+        $novos[] = array('campo' => 'valores.tribFed.piscofins.CST',
+            'mensagem' => 'O grupo PIS/COFINS exige o CST: preencha nfspiscofinscst.');
+    } elseif ($piscofins && isset($piscofins['CST'])) {
+        $tribFed['piscofins'] = $piscofins;
+    }
+    foreach (array('vRetCP', 'vRetIRRF', 'vRetCSLL') as $chaveRet) {
+        $lido = lwnfse_ler_campo($nota, 'valores.tribFed.' . $chaveRet);
+        if ($lido['erro'] !== null) {
+            $novos[] = $lido['erro'];
+        } elseif ($lido['informada']) {
+            $tribFed[$chaveRet] = $lido['valor'];
+        }
+    }
+    if ($tribFed) {
+        $r['tribFed'] = $tribFed;
+    }
+
+    // --- ibsCbs. Envio = nfsibscbsenviar; senão LWNFSE_IBSCBS_ENVIAR. Os
+    // códigos só vêm da nota. Objeto vazio não vai.
+    $lidoIbs = array();
+    $algumIbs = false;
+    foreach (array('enviar', 'codigoIndicadorOperacao', 'codigoSituacaoTributaria', 'codigoClassificacaoTributaria') as $chaveIbs) {
+        $lidoIbs[$chaveIbs] = lwnfse_ler_campo($nota, 'ibsCbs.' . $chaveIbs);
+        $algumIbs = $algumIbs || $lidoIbs[$chaveIbs]['informada'];
+    }
+    if ($algumIbs) {
+        $ibsCbs = array();
+        if ($lidoIbs['enviar']['informada']) {
+            $r['erros'] = lwnfse_erros_sem($r['erros'], 'ibsCbs.enviar');
+            if ($lidoIbs['enviar']['erro'] === null) {
+                $ibsCbs['enviar'] = $lidoIbs['enviar']['valor'];
+            }
+        } elseif (is_array($r['ibsCbs']) && array_key_exists('enviar', $r['ibsCbs'])) {
+            $ibsCbs['enviar'] = $r['ibsCbs']['enviar'];
+        }
+        $algumCodigo = false;
+        foreach ($lidoIbs as $chaveIbs => $lido) {
+            if ($lido['erro'] !== null) {
+                $novos[] = $lido['erro'];
+            } elseif ($lido['informada'] && $chaveIbs !== 'enviar') {
+                $ibsCbs[$chaveIbs] = $lido['valor'];
+            }
+            if ($lido['informada'] && $chaveIbs !== 'enviar') {
+                $algumCodigo = true;
+            }
+        }
+        $cst = $lidoIbs['codigoSituacaoTributaria']['informada'];
+        $classificacao = $lidoIbs['codigoClassificacaoTributaria']['informada'];
+        if ($cst && !$classificacao) {
+            $novos[] = array('campo' => 'ibsCbs.codigoClassificacaoTributaria',
+                'mensagem' => 'CST e cClassTrib do IBS/CBS vão juntos: preencha nfsibscbscclasstrib.');
+        } elseif ($classificacao && !$cst) {
+            $novos[] = array('campo' => 'ibsCbs.codigoSituacaoTributaria',
+                'mensagem' => 'CST e cClassTrib do IBS/CBS vão juntos: preencha nfsibscbscst.');
+        }
+        if ($algumCodigo && isset($ibsCbs['enviar']) && $ibsCbs['enviar'] === false) {
+            $novos[] = array('campo' => 'ibsCbs.enviar',
+                'mensagem' => 'ibsCbs.enviar false (nfsibscbsenviar ou LWNFSE_IBSCBS_ENVIAR) não pode ir com '
+                    . 'código de IBS/CBS na nota. Esvazie um dos dois.');
+        }
+        $r['ibsCbs'] = $ibsCbs ? $ibsCbs : null;
+    }
+
+    // --- intermediário.
+    $intermediario = lwnfse_intermediario_da_nota($nota);
+    $r['intermediario'] = $intermediario['intermediario'];
+    foreach ($intermediario['erros'] as $erroIntermediario) {
+        $novos[] = $erroIntermediario;
+    }
+
+    foreach ($novos as $erroNovo) {
+        $r['erros'][] = $erroNovo;
+    }
+    return $r;
+}
+
+// Intermediário da nota: existe quando a view traz itmid (alias da pessoa
+// ligada por nfs_itmpesid). View sem os alias = sem intermediário.
+//
+// Só formato e estrutura: documento no formato do contrato, sem dígito
+// verificador; nome não vazio; e-mail e telefone como no tomador; endereço
+// tudo ou nada (o objeto endereco do contrato exige os cinco campos). Não
+// exige endereço por tipo de documento nem por retenção, não compara a
+// raiz do CNPJ com a do prestador e não confere o país: isso fica com a
+// API e a Sefin.
+//
+// Devolve array('intermediario' => array|null, 'erros' => array).
+function lwnfse_intermediario_da_nota($nota)
+{
+    $r = array('intermediario' => null, 'erros' => array());
+    if (lwnfse_campo($nota, 'itmid') === null) {
+        return $r;
+    }
+    $pessoa = lwnfse_pessoa_da_nota($nota, 'itm');
+    if (preg_match('/^([0-9]{11}|[0-9A-Z]{12}[0-9]{2})$/', $pessoa['documento']) !== 1) {
+        $r['erros'][] = array('campo' => 'intermediario.documento',
+            'mensagem' => 'CPF/CNPJ do intermediário ausente ou fora do formato (11 dígitos, ou 14 caracteres com os 2 últimos numéricos).');
+    }
+    if ($pessoa['nome'] === '') {
+        $r['erros'][] = array('campo' => 'intermediario.nome', 'mensagem' => 'Nome do intermediário é obrigatório.');
+    }
+    if ($pessoa['temEndereco']) {
+        if (strlen($pessoa['cep']) !== 8) {
+            $r['erros'][] = array('campo' => 'intermediario.endereco.cep', 'mensagem' => 'CEP do intermediário deve ter 8 dígitos.');
+        }
+        if (strlen($pessoa['codigoMunicipio']) !== 7) {
+            $r['erros'][] = array('campo' => 'intermediario.endereco.codigoMunicipio',
+                'mensagem' => 'Código IBGE do município do intermediário deve ter 7 dígitos.');
+        }
+        if ($pessoa['logradouro'] === '' || $pessoa['numero'] === '' || $pessoa['bairro'] === '') {
+            $r['erros'][] = array('campo' => 'intermediario.endereco',
+                'mensagem' => 'Endereço do intermediário vai completo ou não vai: CEP, logradouro, número, bairro e município.');
+        }
+    }
+    $r['intermediario'] = lwnfse_pessoa_objeto($pessoa);
     return $r;
 }
 

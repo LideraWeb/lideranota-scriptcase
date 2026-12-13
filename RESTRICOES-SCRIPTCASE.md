@@ -1,6 +1,6 @@
 # Restrições do ScriptCase — armadilhas em bibliotecas internas
 
-Kit 1.0.0. Achados reais na construção da `lwNFSE_core.php` deste kit —
+Kit 1.1.0. Achados reais na construção da `lwNFSE_core.php` deste kit —
 uma biblioteca interna de projeto, ~2.500 linhas, usada por formulários,
 grids e aplicações blank. Cada item abaixo custou pelo menos uma versão
 quebrada.
@@ -166,6 +166,18 @@ execução, na aplicação específica cujo campo colide.
 
 Na `lwNFSE_core.php` havia duas colisões: `$nfsid` (78 ocorrências) e
 `$pesid` (5).
+
+**Nomes que o kit acrescenta.** As colunas opcionais da nota (`nfsvretcp`,
+`nfstpretissqn` e as demais da seção 8 de `docs/estrutura-das-aplicacoes.md`)
+e os alias do intermediário (`itmid`, `itmnome` e os outros `itm*`) também
+são campos: `$nfsvretcp`, `$itmnome` e afins estão proibidos na biblioteca,
+nos botões e nos eventos do `notafiscalForm`. O verificador os conhece sem
+configuração, porque `tools/colunas_do_ddl.php` lê as colunas e os alias
+do DDL.
+
+O prefixo do intermediário é `itm`, com três letras como `nfs`, `pes` e
+`emp`, e não `int`: `$inteiro` já existe na biblioteca e o modo
+`--prefixos` do verificador casaria com ele.
 
 ---
 
@@ -535,7 +547,7 @@ Para não evitar coisas que funcionam:
 
 ## Avisos do verificador
 
-Resultado do kit 1.0.0 com as colunas do DDL: **0 ERRO e 3 AVISOS**. Cada
+Resultado do kit 1.1.0 com as colunas do DDL: **0 ERRO e 3 AVISOS**. Cada
 aviso restante está justificado abaixo; nenhum foi silenciado no
 verificador.
 
@@ -545,7 +557,7 @@ verificador.
 | `function_exists('lwb_erro_http')` sobre função do projeto | `aplicacoes/botoes-e-aplicacoes.php`, BLOCO 5 (`lwnfse_xml_blank`) | Justificado | O mesmo do BLOCO 4 |
 | `function_exists('lwb_responder')` sobre função do projeto | `aplicacoes/botoes-e-aplicacoes.php`, BLOCO 6 (`lwnfse_webhook_blank`) | Justificado | O mesmo do BLOCO 4, para a função que encerra a resposta do webhook |
 
-Corrigidos na 1.0.0:
+Corrigidos na primeira versão do kit:
 
 - As 12 chamadas a `preg_replace()` sem guarda dos BLOCOS 4 e 5 passaram a
   usar `lwnfse_preg()`, que devolve o texto original quando o padrão falha
