@@ -182,12 +182,12 @@ CREATE TABLE `servico` (
   `srvdescricao`   VARCHAR(255)  NOT NULL,
   -- 6 digitos. Tabela oficial da Sefin; a API LideraNota valida o codigo.
   `srvctncodigo`   VARCHAR(6)    NOT NULL COMMENT 'tributacao nacional',
-  -- 3 digitos, diferente de 000. Varia por municipio.
+  -- Ate 3 digitos. Varia por municipio. Vazio = campo omitido na nota.
   `srvctmcodigo`   VARCHAR(3)    NULL COMMENT 'tributacao municipal',
   -- 9 digitos. Obrigatorio so onde LWNFSE_EXIGIR_NBS estiver ligado.
   `srvnbscodigo`   VARCHAR(12)   NULL COMMENT 'NBS',
   `srvvalor`       DECIMAL(15,2) NULL COMMENT 'valor sugerido',
-  `srvaliquota`    DECIMAL(7,4)  NULL COMMENT 'aliquota do Simples, 1.8 a 5',
+  `srvaliquota`    DECIMAL(7,4)  NULL COMMENT 'aliquota do Simples, em percentual',
   `srviss_retido`  TINYINT(1)    NOT NULL DEFAULT 0,
   `srvinformacoes` TEXT          NULL COMMENT 'texto padrao de obs',
   `srvativo`       TINYINT(1)    NOT NULL DEFAULT 1,
@@ -412,7 +412,6 @@ INSERT INTO `apiDetalhe` (`apd_apiid`, `apdparametro`, `apdvalor`, `apdobs`) VAL
   (5, 'LWNFSE_TIMEZONE',       '',         'vazio = NOW() do MySQL; ex.: America/Sao_Paulo'),
 
   -- ---- exigências opcionais ---------------------------------------
-  (5, 'LWNFSE_EXIGIR_TOMADOR_ENDERECO', '0', 'endereco em TODA nota'),
   (5, 'LWNFSE_EXIGIR_NBS',     '0',        'exige NBS de 9 digitos'),
   (5, 'LWNFSE_SERVICOS_PERMITIDOS', '',    'lista branca de codigos, separada por virgula'),
   (5, 'LWNFSE_COLUNA_RETENCAO', 'nfsiss_retido', 'coluna de ISS retido'),

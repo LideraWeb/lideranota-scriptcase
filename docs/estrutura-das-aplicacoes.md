@@ -63,13 +63,17 @@ Tabela `pessoa`. Clientes (tomadores), com endereço, telefone e e-mail na
 própria linha.
 
 Campos obrigatórios para emitir: `pesnome`, `pescpfcnpj`.
-Obrigatórios quando a nota exige endereço: `peslogradouro`, `pesnumero`,
-`pesbairro`, `pescep`, `pescodigomunicipio`.
+O endereço vai completo ou não vai: `peslogradouro`, `pesnumero`,
+`pesbairro`, `pescep`, `pescodigomunicipio` (o objeto `endereco` da API
+exige os cinco). Quando a nota exige endereço (tomador com CNPJ, ISS
+retido), quem decide é a API LideraNota, com a Sefin.
 
 `pespais` controla o tratamento de tomador no exterior. Deixe `Brasil`.
 
-> Valide CPF/CNPJ no form. A biblioteca também valida, mas o erro na tela
-> na hora do cadastro custa menos que uma nota recusada.
+> Valide CPF/CNPJ no form. A biblioteca só confere o formato (11 dígitos,
+> ou 14 caracteres com os 2 últimos numéricos); o dígito verificador fica
+> com a API e a Sefin, e o erro na tela na hora do cadastro custa menos que
+> uma nota recusada.
 
 ### `servicoGrid` + `servicoForm` — Grid com Form
 Tabela `servico`. Catálogo com os três códigos fiscais.
@@ -77,10 +81,10 @@ Tabela `servico`. Catálogo com os três códigos fiscais.
 | Campo | O que é |
 |---|---|
 | `srvctncodigo` | tributação nacional, 6 dígitos, tabela da Sefin |
-| `srvctmcodigo` | tributação municipal, 3 dígitos, varia por município |
+| `srvctmcodigo` | tributação municipal, até 3 dígitos, varia por município; vazio = campo omitido na nota |
 | `srvnbscodigo` | NBS, 9 dígitos |
 | `srvvalor` | valor sugerido, copiado para a nota |
-| `srvaliquota` | alíquota do Simples (1,8 a 5), só com ISS retido |
+| `srvaliquota` | alíquota efetiva do Simples, em percentual (`3.5` = 3,5%); só vai com ISS retido e `LWNFSE_REG_AP_TRIB_SN = 1` |
 
 ---
 
@@ -148,6 +152,35 @@ como campos opcionais: ver o BLOCO 7 de `aplicacoes/botoes-e-aplicacoes.php`.
 O cancelamento precisa de dois campos na tela — motivo com opções fixas e
 justificativa em texto livre — concatenados num só, porque a API tem um
 campo só e "Outros" sozinho tem 6 caracteres e seria recusado.
+
+### Validação local antes do envio
+
+A biblioteca recusa antes do envio (`VALIDACAO_LOCAL`, com o campo da
+API) só o que o contrato da API não aceita por formato ou estrutura:
+
+- competência fora do formato, descrição vazia, código de tributação
+  nacional sem 6 dígitos, NBS e município de prestação fora do formato;
+- código de tributação municipal com mais de 3 dígitos. Vazio é omitido
+  da nota; informado, completa zeros à esquerda e vai como está,
+  inclusive `000`;
+- tomador com CPF/CNPJ fora do formato (11 dígitos, ou 14 caracteres com
+  os 2 últimos numéricos), sem conferir dígito verificador; tomador sem
+  nome; endereço incompleto (vai completo ou não vai);
+- valor do serviço (`convalor` ou `nfsvalortotal`) e alíquota do Simples
+  (`nfsaliquota` ou `LWNFSE_ALIQUOTA_SIMPLES`) fora do formato do
+  contrato: número sem sinal, com ponto, até 15 dígitos antes do ponto no
+  valor e 1 na alíquota, e no máximo 2 casas significativas. Zeros além
+  da segunda casa não mudam o valor (`3.5000` vale 3,50), mas o kit
+  **não arredonda nem converte**: `3.4567`, `1500.123` ou `1500,50` são
+  recusados, para o operador corrigir na nota;
+- as combinações da seção 8.3.
+
+Valor mínimo, faixa da alíquota do Simples, alíquota exigida com ISS
+retido, tomador e endereço exigidos pela retenção ou pelo CNPJ e dígito
+verificador do documento ficam com a API e a Sefin: a nota segue, e a
+recusa, se houver, volta pelo caminho de erro de sempre. A condição de
+envio da alíquota do Simples não muda: só com ISS retido e
+`LWNFSE_REG_AP_TRIB_SN = 1`; sem alíquota informada, a nota vai sem ela.
 
 ---
 
