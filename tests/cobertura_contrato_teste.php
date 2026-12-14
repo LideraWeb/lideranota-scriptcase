@@ -148,3 +148,23 @@ function teste_cobertura_decimal_vai_como_texto()
     confere_igual('0.00', $r['nota']['valores']['tribFed']['vRetCP'], 'vRetCP como lido');
     confere(strpos(lwnfse_json($r['nota']), '"vRetCP":"0.00"') !== false, 'decimal como texto no JSON');
 }
+
+// A API mínima do manifesto ainda responde 503 TABELAS_OFICIAIS_INDISPONIVEIS
+// quando as tabelas oficiais da NFS-e não estão carregadas; o contrato da
+// versão máxima testada deixou de listar essa resposta. Enquanto a API
+// mínima a devolver, o kit mantém o tratamento: não repete na hora (espera
+// o Retry-After) e avisa que o mesmo lote pode ser reenviado.
+function teste_cobertura_resposta_tabelas_oficiais_indisponiveis_mantida()
+{
+    confere(in_array('TABELAS_OFICIAIS_INDISPONIVEIS', lwnfse_codigos_retry_after(), true),
+        'TABELAS_OFICIAIS_INDISPONIVEIS fora dos códigos que esperam o Retry-After');
+    $resposta = array('ok' => false, 'status' => 503, 'rede' => false, 'codigo' => 'TABELAS_OFICIAIS_INDISPONIVEIS');
+    confere(lwnfse_transitoria($resposta) === false, '503 das tabelas oficiais não deve ser repetido na hora');
+    $resposta['codigo'] = null;
+    confere(lwnfse_transitoria($resposta) === true, '503 sem código continua transitório (controle)');
+    $biblioteca = ler_do_kit('biblioteca/lwNFSE_core.php');
+    confere(strpos($biblioteca, "\$r['codigo'] === 'TABELAS_OFICIAIS_INDISPONIVEIS'") !== false,
+        'envio do lote sem o tratamento de TABELAS_OFICIAIS_INDISPONIVEIS');
+    confere(strpos($biblioteca, 'Repita o mesmo lote em') !== false,
+        'mensagem de reenvio do mesmo lote ausente');
+}
