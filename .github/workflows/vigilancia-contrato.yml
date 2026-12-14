@@ -28,7 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          titulos="$(php tools/vigiar_contrato.php openapi.json MANIFESTO.md titulos.txt tests/fixtures/contrato-nota-v0.15.0.json)"
+          titulos="$(php tools/vigiar_contrato.php openapi.json MANIFESTO.md titulos.txt tests/fixtures/contrato-nota-v0.16.0.json)"
           if [ -z "$titulos" ]; then
             echo "Nada a fazer: versão publicada não passa da máxima testada, campos da nota iguais aos da cópia do kit, ou a issue já existe."
             exit 0

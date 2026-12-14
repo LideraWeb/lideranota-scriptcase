@@ -7,7 +7,7 @@ por máquina (testes e vigilância do contrato): mantenha o formato
 ```manifesto
 versao-kit: 1.2.0
 api-minima: v0.15.0
-api-maxima-testada: v0.15.0
+api-maxima-testada: v0.16.0
 ```
 
 ## Peças
@@ -32,7 +32,7 @@ ele usa (`banco/migracao-1.1.0.sql`).
 
 | Versão do kit | API mínima | API máxima testada |
 |---|---|---|
-| 1.2.0 | v0.15.0 | v0.15.0 |
+| 1.2.0 | v0.15.0 | v0.16.0 |
 | 1.1.0 | v0.15.0 | v0.15.0 |
 | 1.0.0 | v0.15.0 | v0.15.0 |
 
@@ -41,6 +41,11 @@ Ela só sobe depois de um ensaio de ponta a ponta com a versão nova. Uma
 versão da API acima dela não significa incompatibilidade: significa que o
 kit ainda não foi conferido nela. A vigilância do contrato abre uma issue
 quando isso acontece.
+
+Com a API abaixo de `v0.16.0`, notas que o kit deixou de recusar
+localmente são recusadas pela API na hora, com a mensagem dela; a partir
+dela, seguem para a Sefin e a autorização ou a rejeição chega pela
+consulta e pelo webhook.
 
 ## Regras de versão
 

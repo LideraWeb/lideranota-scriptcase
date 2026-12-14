@@ -55,6 +55,11 @@ function teste_versao_no_changelog()
     confere_igual($versao, $m[1], 'entrada mais recente do CHANGELOG.md');
     $partes = preg_split('/^## \[/m', $changelog);
     confere_igual(array($versao), versao_citadas($partes[1]), 'entrada mais recente do CHANGELOG.md cita outra versão');
+    // A primeira linha da entrada repete a compatibilidade do manifesto.
+    $compatibilidade = 'Exige a API LideraNota `' . manifesto('api-minima') . '` ou superior (máxima testada: `'
+        . manifesto('api-maxima-testada') . '`).';
+    confere(strpos($partes[1], $compatibilidade) !== false,
+        'entrada mais recente do CHANGELOG.md com API mínima ou máxima testada diferente do manifesto');
 }
 
 function teste_manifesto_compatibilidade()

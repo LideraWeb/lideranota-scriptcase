@@ -5,7 +5,7 @@ para a mais antiga. Cada entrada diz a versão da API que motivou a mudança.
 
 ## [1.2.0] — pré-lançamento
 
-Exige a API LideraNota `v0.15.0` ou superior (máxima testada: `v0.15.0`).
+Exige a API LideraNota `v0.15.0` ou superior (máxima testada: `v0.16.0`).
 Versão minor: nenhuma coluna, chave nova ou mudança de esquema. O kit
 deixa de recusar antes do envio o que a API e a Sefin decidem e deixa de
 arredondar números. Toda nota que a versão anterior enviava sai igual,
@@ -13,11 +13,11 @@ exceto a com número fora do formato do contrato, que ela arredondava ou
 convertia (`3.4567` ia como 3,46; `.50` ia como 0,5) e que agora é
 recusada (ver abaixo).
 
-### Origem
+### Origem (API `v0.16.0`)
 
-A API LideraNota passa a deixar para a Sefin as regras fiscais de
-presença, de faixa e de dígito verificador e a validar só o formato e a
-estrutura do contrato. O kit fazia as mesmas conferências antes do envio
+A partir da `v0.16.0`, a API LideraNota deixa para a Sefin as regras
+fiscais de presença, de faixa e de dígito verificador e passa a validar
+só o formato e a estrutura do contrato. O kit fazia as mesmas conferências antes do envio
 e ficava mais restrito que a API: barrava nota que a Sefin aceitaria. Além
 disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
 
@@ -42,10 +42,10 @@ disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
     formato: até 3 dígitos antes do ponto e até 2 casas, como nas colunas
     da nota).
 
-  Essas notas seguem para a API. Enquanto a API aplicar a regra, ela
-  recusa a nota na hora, com o campo e a mensagem dela; quando não
-  aplicar, a nota segue para a Sefin, e a autorização ou a rejeição chega
-  pela consulta e pelo webhook. A condição de envio da alíquota do Simples
+  Essas notas seguem para a API. Com a API abaixo de `v0.16.0`, ela
+  recusa a nota na hora, com o campo e a mensagem dela; a partir da
+  `v0.16.0`, a nota segue para a Sefin, e a autorização ou a rejeição
+  chega pela consulta e pelo webhook. A condição de envio da alíquota do Simples
   não muda: só com ISS retido e `LWNFSE_REG_AP_TRIB_SN = 1`.
 - **Número fora do formato recusado em vez de arredondado.** O valor do
   serviço (`convalor` ou `nfsvalortotal`) e a alíquota do Simples

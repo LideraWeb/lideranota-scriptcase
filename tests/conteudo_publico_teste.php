@@ -423,7 +423,7 @@ function teste_publico_varredura_inclui_guia_e_migracao()
 {
     $varridos = array_keys(publico_arquivos_de_texto());
     foreach (array('docs/migracao.md', 'banco/migracao-1.1.0.sql', 'docs/estrutura-das-aplicacoes.md',
-        'tests/fixtures/contrato-nota-v0.15.0.json', 'tools/campos_do_contrato.php') as $arquivo) {
+        'tests/fixtures/contrato-nota-v0.16.0.json', 'tools/campos_do_contrato.php') as $arquivo) {
         confere(in_array($arquivo, $varridos, true), "$arquivo fora da varredura de conteúdo público");
     }
 }

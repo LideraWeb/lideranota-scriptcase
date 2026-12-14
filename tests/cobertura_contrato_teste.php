@@ -100,8 +100,12 @@ function teste_cobertura_copia_do_contrato()
     $copia = cobertura_copia();
     confere_igual('tests/fixtures/contrato-nota-v' . $copia['versao'] . '.json', cobertura_arquivo_da_copia(),
         'nome do arquivo da cópia e versão do contrato');
-    confere_igual(ltrim(manifesto('api-minima'), 'v'), $copia['versao'], 'cópia do contrato da API mínima do manifesto');
-    confere_igual(60, count($copia['campos']), 'campos-folha da nota no contrato v0.15.0');
+    // A cópia é a do contrato da versão em que o kit foi conferido de ponta a
+    // ponta (api-maxima-testada): só assim a vigilância compara os campos da
+    // nota quando essa versão é publicada.
+    confere_igual(ltrim(manifesto('api-maxima-testada'), 'v'), $copia['versao'],
+        'cópia do contrato da API máxima testada do manifesto');
+    confere_igual(60, count($copia['campos']), 'campos-folha da nota na cópia do contrato');
     confere(!isset($copia['campos']['notas']) && !isset($copia['openapi']), 'a cópia guarda só os campos da nota');
 }
 
