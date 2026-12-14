@@ -95,11 +95,14 @@ function teste_estrutura_documento_cita_cada_coluna_nova()
     confere(strpos($doc, '## 8. Campos da nota por coluna') !== false, 'seção 8 do documento');
 }
 
-// T12 — Guia de migração: as nove seções, as duas origens, antes e depois,
-// a volta; o script de banco igual ao DDL nas colunas, na view e nas chaves.
+// T12 — Guia de migração: as nove seções, as três origens, antes e depois,
+// a volta; o título leva à versão do manifesto; o script de banco igual ao
+// DDL nas colunas, na view e nas chaves.
 function teste_estrutura_guia_de_migracao()
 {
     $guia = ler_do_kit('docs/migracao.md');
+    confere(preg_match('/^# Guia de migração para o kit (\S+)\s*$/m', $guia, $titulo) === 1, 'guia sem o título');
+    confere_igual(manifesto('versao-kit'), $titulo[1], 'versão do título do guia de migração');
     foreach (array('## 1. Antes de começar', '## 2. Banco de dados', '## 3. Troca da biblioteca',
         '## 4. Botões e aplicações', '## 5. Blank do webhook', '## 6. Formulário da nota',
         '## 7. Regeração de todas as aplicações', '## 8. Conferência depois da migração',
@@ -107,7 +110,8 @@ function teste_estrutura_guia_de_migracao()
         confere(strpos($guia, $secao) !== false, "guia sem a seção: $secao");
     }
     foreach (array('2026-11-03.1', '2026-11-16.1-core', 'kit-1.0.0-core', 'kit-1.1.0-core', 'Antes:', 'Depois:',
-        'lwnfse_debug(true)', 'NULL', 'nfslwocorridoem', 'banco/migracao-1.1.0.sql', 'LEFT JOIN', 'v0.15.0') as $trecho) {
+        'lwnfse_debug(true)', 'NULL', 'nfslwocorridoem', 'banco/migracao-1.1.0.sql', 'LEFT JOIN', 'v0.15.0',
+        'kit-1.2.0-core', 'LWNFSE_EXIGIR_TOMADOR_ENDERECO', 'LWNFSE_EXIGIR_NBS') as $trecho) {
         confere(strpos($guia, $trecho) !== false, "guia sem: $trecho");
     }
     foreach (fixture_colunas_novas() as $coluna) {

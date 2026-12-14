@@ -81,6 +81,8 @@ disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
 - **Documentação.** `docs/estrutura-das-aplicacoes.md` descreve a
   validação local que fica (formato e combinações estruturais do
   contrato).
+- **Guia de migração.** `docs/migracao.md` passa a levar à 1.2.0,
+  inclusive a partir da versão anterior do kit, sem script de banco novo.
 - **Testes.** Regressão byte a byte contra a saída da versão anterior,
   com a lista fechada de diferenças acima; um teste por regra retirada e
   pelo formato que continua recusado; guarda de conteúdo público

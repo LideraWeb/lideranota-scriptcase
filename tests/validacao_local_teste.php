@@ -298,8 +298,9 @@ function teste_validacao_chaves_de_exigencia_removidas()
 {
     foreach (array('LWNFSE_EXIGIR_TOMADOR_ENDERECO', 'LWNFSE_EXIGIR_NBS') as $chave) {
         foreach (arquivos_do_kit() as $arquivo) {
-            if ($arquivo === 'CHANGELOG.md' || strpos($arquivo, 'tests/') === 0 || strpos($arquivo, '.vscode/') === 0) {
-                continue; // o CHANGELOG avisa a remoção; os testes a procuram
+            if ($arquivo === 'CHANGELOG.md' || $arquivo === 'docs/migracao.md'
+                || strpos($arquivo, 'tests/') === 0 || strpos($arquivo, '.vscode/') === 0) {
+                continue; // o CHANGELOG avisa a remoção; o guia ensina a remoção opcional e a volta; os testes a procuram
             }
             confere(strpos(ler_do_kit($arquivo), $chave) === false, "$arquivo ainda cita $chave");
         }

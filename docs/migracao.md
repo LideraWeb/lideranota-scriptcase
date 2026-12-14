@@ -1,20 +1,28 @@
-# Guia de migração para o kit 1.1.0
+# Guia de migração para o kit 1.2.0
 
 Leva uma instalação existente do kit de integração LideraNota à versão
-**1.1.0**, passo a passo. Vale para duas origens:
+**1.2.0**, passo a passo. Vale para três origens:
 
 | Origem | Como reconhecer | O que muda |
 |---|---|---|
-| **A** — biblioteca anterior ao kit | `lwnfse_versao()` devolve uma data, de `2026-11-03.1` a `2026-11-16.1-core` | Tudo o que a 1.0.0 trouxe (chaves dos dados fiscais na `apiDetalhe`, correções nos blocos 4 e 5) mais o que a 1.1.0 traz |
-| **B** — kit 1.0.0 | `lwnfse_versao()` devolve `kit-1.0.0-core` | Só o que a 1.1.0 traz |
+| **A** — biblioteca anterior ao kit | `lwnfse_versao()` devolve uma data, de `2026-11-03.1` a `2026-11-16.1-core` | Tudo o que a 1.0.0 trouxe (chaves dos dados fiscais na `apiDetalhe`, correções nos blocos 4 e 5) mais o que a 1.1.0 e a 1.2.0 trazem |
+| **B** — kit 1.0.0 | `lwnfse_versao()` devolve `kit-1.0.0-core` | O que a 1.1.0 e a 1.2.0 trazem |
+| **C** — kit 1.1.0 | `lwnfse_versao()` devolve `kit-1.1.0-core` | Só o que a 1.2.0 traz |
 
-A origem A vai direto para a 1.1.0, sem passar pela 1.0.0. Onde os passos
-diferem, o guia separa A e B.
+As origens A e B vão direto para a 1.2.0, sem passar pelas versões
+intermediárias. Onde os passos diferem, o guia separa A, B e C.
 
-O que a 1.1.0 traz, em uma frase: todo campo da nota da API pode ser
-informado nota a nota, por colunas opcionais da `notafiscal_vw`, inclusive
-o intermediário (`docs/estrutura-das-aplicacoes.md`, seção 8). **Enquanto
-as colunas novas estiverem vazias, cada nota sai exatamente como antes.**
+O que a 1.2.0 traz: nenhuma coluna, view ou chave nova. O kit deixa de
+recusar antes do envio o que a API e a Sefin decidem e deixa de arredondar
+o valor do serviço e a alíquota do Simples. A lista do que muda no envio
+está na seção "Mudança de comportamento" da entrada 1.2.0 do
+`CHANGELOG.md`.
+
+O que a 1.1.0 traz (origens A e B), em uma frase: todo campo da nota da
+API pode ser informado nota a nota, por colunas opcionais da
+`notafiscal_vw`, inclusive o intermediário
+(`docs/estrutura-das-aplicacoes.md`, seção 8). **Na 1.1.0, enquanto as
+colunas novas estiverem vazias, cada nota sai exatamente como antes.**
 
 ---
 
@@ -29,18 +37,39 @@ as colunas novas estiverem vazias, cada nota sai exatamente como antes.**
    `exibirMsgConfirmacao(lwnfse_versao());`). Compare com a tabela acima.
    Se aparecerem valores diferentes em aplicações diferentes, alguma
    aplicação não foi regenerada da última vez: anote quais.
-4. **Confira a API.** A 1.1.0 exige a API LideraNota `v0.15.0` ou
-   superior, como a 1.0.0. O ambiente de homologação já está nela; a
-   produção, enquanto este kit estiver em *pre-release*, ainda não
-   (README).
-5. Faça a migração primeiro numa cópia do sistema, em homologação.
+4. **Confira a API.** A 1.2.0 exige a API LideraNota `v0.15.0` ou
+   superior, a mesma da 1.0.0 e da 1.1.0. O ambiente de homologação já
+   está nela; a produção, enquanto este kit estiver em *pre-release*,
+   ainda não (README).
+5. **Confira números com mais de duas casas** (qualquer origem). A 1.2.0
+   recusa antes do envio a alíquota do Simples com casa significativa
+   além da segunda, que a versão anterior arredondava em silêncio
+   (`3.5000` vale 3,50 e passa; `3.4567` é recusada). Com o DDL do kit, a
+   `nfsaliquota` aceita quatro casas; liste as notas afetadas:
+
+   ```sql
+   SELECT nfsid, nfsaliquota FROM notafiscal WHERE nfsaliquota <> ROUND(nfsaliquota, 2);
+   ```
+
+   Confira também o valor de `LWNFSE_ALIQUOTA_SIMPLES` na `apiDetalhe`.
+   O valor do serviço só precisa da mesma conferência se a coluna for sua
+   e aceitar mais de duas casas: a `nfsvalortotal` do DDL é
+   `DECIMAL(15,2)`. Nota listada é recusada pela 1.2.0, com o campo, até
+   o número ter no máximo duas casas significativas.
+6. Faça a migração primeiro numa cópia do sistema, em homologação.
 
 ---
 
 ## 2. Banco de dados
 
-O script `banco/migracao-1.1.0.sql` faz tudo desta seção num banco criado
-pelo DDL do kit (ou pela versão anterior dele). Ele pode rodar mais de uma
+**Origem C: pule esta seção.** A 1.2.0 não muda coluna, view nem chave, e
+o banco da 1.1.0 já é o dela. A remoção opcional das duas chaves que a
+1.2.0 deixou de ler (fim do item 2.4) vale para qualquer origem e pode
+ser feita depois.
+
+Nas origens A e B, o script continua sendo `banco/migracao-1.1.0.sql`,
+que também é o esquema da 1.2.0. Ele faz tudo desta seção num banco
+criado pelo DDL do kit (ou pela versão anterior dele). Ele pode rodar mais de uma
 vez: só cria o que falta, recria a view e não sobrescreve nenhum valor da
 `apiDetalhe`.
 
@@ -112,7 +141,19 @@ VARCHAR(45)`, pedida no BLOCO 0 de `aplicacoes/botoes-e-aplicacoes.php`.
   `docs/estrutura-das-aplicacoes.md`, seção 6). Desligadas, nada muda no
   envio. Chave que já exista não é tocada.
 - **Origem B:** você já tem as dez; o script não muda nada.
-- A 1.1.0 **não cria chave nova**.
+- A 1.1.0 e a 1.2.0 **não criam chave nova**.
+- **Chaves que a 1.2.0 deixou de ler.** `LWNFSE_EXIGIR_TOMADOR_ENDERECO` e
+  `LWNFSE_EXIGIR_NBS` não são mais lidas pela biblioteca: se existirem na
+  sua `apiDetalhe`, ficam sem efeito, ligadas ou não, e o script não as
+  apaga. A remoção é opcional e só depois de decidido que não haverá
+  volta à versão anterior (seção 9), porque a versão anterior lê chave
+  ausente como desligada. Anote antes o valor delas (a cópia da seção 1
+  também o guarda). Para remover (`apd_apiid` 5 é a API LideraNota, como
+  no script):
+
+  ```sql
+  DELETE FROM apiDetalhe WHERE apd_apiid = 5 AND apdparametro IN ('LWNFSE_EXIGIR_TOMADOR_ENDERECO', 'LWNFSE_EXIGIR_NBS');
+  ```
 
 ### 2.5 Conferências
 
@@ -134,7 +175,7 @@ As mesmas do DDL do kit:
 2. **Origem A:** se o seu projeto tinha a biblioteca com outro nome de
    arquivo, ou duas cópias dela, deixe só uma, anexada a todas as
    aplicações que a usam.
-3. A conferência de `lwnfse_versao()` (`kit-1.1.0-core`) só vale depois de
+3. A conferência de `lwnfse_versao()` (`kit-1.2.0-core`) só vale depois de
    regenerar as aplicações (seção 7).
 
 ---
@@ -146,16 +187,16 @@ seguro é **substituir cada bloco inteiro** pelo desta versão (copiar o que
 está entre `// ===== BLOCO n =====` e `// ===== FIM DO BLOCO n =====`).
 A tabela diz o que muda em cada um, para você conferir o que está trocando.
 
-| Bloco | Origem A | Origem B |
-|---|---|---|
-| 0 — pré-requisitos | Só texto dos comentários (itens 0.1 e 0.2) | Nada |
-| 1 — Registrar nota | Só o texto das mensagens ao usuário (passam a citar a "API LideraNota") | Nada |
-| 2 — Consultar nota | Só o texto das mensagens | Nada |
-| 3 — Cancelar nota | Só o texto das mensagens e dos comentários | Nada |
-| 4 — DANFSe em PDF | Seis `preg_replace` passam a `lwnfse_preg` (abaixo) e o texto das mensagens | Nada |
-| 5 — XML | Os mesmos seis `preg_replace` do bloco 4 e o texto das mensagens | Nada |
-| 6 — webhook | Só o prefixo das mensagens de `error_log` (seção 5) | Nada |
-| 7 — formulário da nota | Novo: só configuração (seção 6) | Novo: só configuração (seção 6) |
+| Bloco | Origem A | Origem B | Origem C |
+|---|---|---|---|
+| 0 — pré-requisitos | Só texto dos comentários (itens 0.1 e 0.2) | Nada | Nada |
+| 1 — Registrar nota | Só o texto das mensagens ao usuário (passam a citar a "API LideraNota") | Nada | Nada |
+| 2 — Consultar nota | Só o texto das mensagens | Nada | Nada |
+| 3 — Cancelar nota | Só o texto das mensagens e dos comentários | Nada | Nada |
+| 4 — DANFSe em PDF | Seis `preg_replace` passam a `lwnfse_preg` (abaixo) e o texto das mensagens | Nada | Nada |
+| 5 — XML | Os mesmos seis `preg_replace` do bloco 4 e o texto das mensagens | Nada | Nada |
+| 6 — webhook | Só o prefixo das mensagens de `error_log` (seção 5) | Nada | Nada |
+| 7 — formulário da nota | Novo: só configuração (seção 6) | Novo: só configuração (seção 6) | Nada |
 
 Nenhum bloco depende de função nova da biblioteca: um bloco antigo
 continua funcionando com a biblioteca nova, e por isso a ordem entre as
@@ -200,11 +241,16 @@ comportamento é o mesmo. Substituindo o bloco inteiro, elas vêm junto.
 O código dos blocos 0 a 6 é o mesmo da 1.0.0; só o cabeçalho do arquivo
 cita a versão nova. Não é preciso recolar nenhum bloco.
 
+### 4.4 Origem C
+
+O código dos blocos 0 a 7 é o mesmo da 1.1.0; só o cabeçalho do arquivo
+cita a versão nova. Não é preciso recolar nenhum bloco.
+
 ---
 
 ## 5. Blank do webhook
 
-- **Origem B:** nada muda.
+- **Origens B e C:** nada muda.
 - **Origem A:** só as três mensagens de `error_log`, que passam a começar
   por `LideraNota webhook:`. O resto do bloco 6 é igual.
 - Em qualquer origem, confira depois de regenerar: *Aplicação >
@@ -217,8 +263,11 @@ cita a versão nova. Não é preciso recolar nenhum bloco.
 
 ## 6. Formulário da nota
 
-O BLOCO 7 de `aplicacoes/botoes-e-aplicacoes.php` lista os campos. Em
-resumo:
+**Origem C:** nada muda; o formulário montado para a 1.1.0 serve como
+está.
+
+Nas origens A e B, o BLOCO 7 de `aplicacoes/botoes-e-aplicacoes.php` lista
+os campos. Em resumo:
 
 1. O `notafiscalForm` continua sobre a **tabela** `notafiscal`. Se ele
    estiver sobre a view, troque para a tabela: a view nova não é gravável.
@@ -244,7 +293,7 @@ resumo:
 O ScriptCase congela uma cópia da biblioteca em cada aplicação gerada.
 **Regenere todas as aplicações do projeto**, não só as que você alterou:
 formulários, grids, blanks de documento e a blank do webhook. Depois, em
-cada uma, confira que `lwnfse_versao()` devolve `kit-1.1.0-core`.
+cada uma, confira que `lwnfse_versao()` devolve `kit-1.2.0-core`.
 
 ---
 
@@ -271,17 +320,24 @@ Faça na cópia do sistema, em homologação.
      ```
 
    Rode o mesmo trecho antes (com a biblioteca anterior) e depois. O corpo
-   e os erros têm de ser idênticos.
+   e os erros têm de ser idênticos, **exceto** nos casos da seção
+   "Mudança de comportamento" da entrada 1.2.0 do `CHANGELOG.md`: nota que
+   parava numa recusa retirada passa a ter corpo, e número com casa
+   significativa além da segunda passa a dar erro.
 2. **Nota com coluna nova leva o campo.** Preencha numa nota uma coluna de
    um campo que o perfil do prestador admite (por exemplo `nfsemitim`, a
    Inscrição Municipal) e confira que o corpo montado passa a trazer o
    campo, e só ele. Esvazie a coluna e confira que o corpo volta ao de
    antes.
 3. **Campo vazio grava `NULL`** (seção 6, item 4).
-4. **Verificador sem ERRO.** Se você mantém código próprio no projeto,
+4. **Chaves que a 1.2.0 deixou de ler.** Se você tinha
+   `LWNFSE_EXIGIR_NBS` ou `LWNFSE_EXIGIR_TOMADOR_ENDERECO` ligada, confira
+   que uma nota sem NBS ou sem endereço do tomador não é mais recusada
+   antes do envio e segue para a API, que decide.
+5. **Verificador sem ERRO.** Se você mantém código próprio no projeto,
    rode o verificador sobre ele com as colunas do DDL (README, seção
    "Verificador e testes"): zero ERRO.
-5. Emita, receba a autorização pelo webhook e baixe o DANFSe e o XML de
+6. Emita, receba a autorização pelo webhook e baixe o DANFSe e o XML de
    uma nota, como na implantação.
 
 ---
@@ -291,13 +347,27 @@ Faça na cópia do sistema, em homologação.
 1. **Projeto:** importe a exportação feita na seção 1 (biblioteca e
    aplicações anteriores) e **regenere todas as aplicações**. Confira
    `lwnfse_versao()` em cada uma.
-2. **Banco: as colunas novas podem ficar.** A biblioteca anterior lê a view
-   por `SELECT *` e ignora coluna que não conhece, e nenhum nome novo
-   coincide com variável dela. A view nova também pode ficar. As chaves da
-   `apiDetalhe` acrescentadas na origem A estão desligadas e não são lidas
-   pela biblioteca anterior.
-3. **Remoção opcional.** Para deixar o banco como antes, confira primeiro
-   que nenhuma dessas colunas é sua (seção 2.1). Depois, com a emissão
+2. **Origem C — banco: nada a desfazer.** A 1.2.0 não mudou o banco;
+   depois de regenerar, `lwnfse_versao()` volta a devolver
+   `kit-1.1.0-core`.
+3. **Chaves apagadas (qualquer origem).** Se você apagou
+   `LWNFSE_EXIGIR_TOMADOR_ENDERECO` e `LWNFSE_EXIGIR_NBS` (item 2.4),
+   reinsira-as com o valor que tinham, anotado ou tirado da cópia da
+   seção 1; sem elas, a versão anterior as lê como desligadas:
+
+   ```sql
+   INSERT INTO apiDetalhe (apd_apiid, apdparametro, apdvalor) VALUES
+     (5, 'LWNFSE_EXIGIR_TOMADOR_ENDERECO', '<valor anterior>'),
+     (5, 'LWNFSE_EXIGIR_NBS', '<valor anterior>');
+   ```
+
+4. **Origens A e B — banco: as colunas novas podem ficar.** A biblioteca
+   anterior lê a view por `SELECT *` e ignora coluna que não conhece, e
+   nenhum nome novo coincide com variável dela. A view nova também pode
+   ficar. As chaves da `apiDetalhe` acrescentadas na origem A estão
+   desligadas e não são lidas pela biblioteca anterior.
+5. **Remoção opcional (origens A e B).** Para deixar o banco como antes,
+   confira primeiro que nenhuma dessas colunas é sua (seção 2.1). Depois, com a emissão
    parada, faça os dois passos abaixo nesta ordem, um logo após o outro:
    **primeiro remova as colunas, depois volte a view.**
 
