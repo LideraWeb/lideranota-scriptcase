@@ -2,14 +2,13 @@
 // Notas de fixture para o teste de regressão da requisição.
 //
 // Cada caso é uma linha da notafiscal_vw (dados FICTÍCIOS) e uma
-// configuração. requisicoes-antes.json guarda o que a biblioteca ANTERIOR
-// ao kit 1.0.0 montava para cada caso: com as chaves novas desligadas, a
-// biblioteca do kit tem de montar exatamente o mesmo.
-//
-// requisicoes-1.0.0.json guarda o que a biblioteca do kit 1.0.0 montava
-// para cada caso combinado com cada configuração de
-// fixture_combinacoes_cfg(): sem as colunas novas da 1.1.0, a biblioteca
-// atual tem de montar exatamente o mesmo.
+// configuração. requisicoes-1.1.0.json guarda o que a biblioteca do kit
+// 1.1.0 montava para cada caso de fixture_casos() e de
+// fixture_casos_validacao_local(), combinado com cada configuração de
+// fixture_combinacoes_cfg(), e para cada nota de
+// fixture_notas_com_todas_as_colunas(). A biblioteca atual tem de montar
+// exatamente o mesmo, exceto a lista fechada de diferenças escrita no
+// teste de regressão.
 
 function fixture_cfg_base()
 {
@@ -125,8 +124,70 @@ function fixture_casos()
     return $casos;
 }
 
-// Combinações das chaves da apiDetalhe já testadas no kit 1.0.0 (ligadas,
-// desligadas e inválidas). Cada uma é somada à configuração do caso.
+// Casos da validação local: notas que a versão anterior recusava por regra
+// que a API e a Sefin decidem (e que agora seguem para a API), notas que
+// continuam recusadas por formato e notas com valor fora do formato do
+// contrato, que a versão anterior arredondava ou convertia.
+function fixture_casos_validacao_local()
+{
+    $casos = array();
+    $base = fixture_nota_base();
+    $cfg = fixture_cfg_base();
+    $cfgSimples = $cfg;
+    $cfgSimples['LWNFSE_REG_AP_TRIB_SN'] = '1';
+    $semEndereco = array('peslogradouro' => null, 'pesnumero' => null, 'pesbairro' => null, 'pescep' => null,
+        'pescodigomunicipio' => null);
+    $cpf = array('pesnome' => 'PESSOA FISICA EXEMPLO', 'pescpfcnpj' => '123.456.789-09');
+
+    // Regras que saem do kit: a nota segue para a API.
+    $casos['regra_documento_cnpj_dv_invalido'] = array(array_merge($base, array('nfsid' => '301',
+        'pescpfcnpj' => '11.222.333/0001-00')), $cfg);
+    $casos['regra_documento_cpf_dv_invalido'] = array(array_merge($base, $semEndereco, array('nfsid' => '302',
+        'pesnome' => 'PESSOA FISICA EXEMPLO', 'pescpfcnpj' => '123.456.789-00')), $cfg);
+    $casos['regra_ctm_000'] = array(array_merge($base, array('nfsid' => '303', 'ctmcodigo' => '000')), $cfg);
+    $casos['regra_ctm_vazio'] = array(array_merge($base, array('nfsid' => '304', 'ctmcodigo' => null)), $cfg);
+    $casos['regra_ctm_espacos'] = array(array_merge($base, array('nfsid' => '305', 'ctmcodigo' => '   ')), $cfg);
+    $casos['regra_valor_zero'] = array(array_merge($base, array('nfsid' => '306', 'nfsvalortotal' => '0.00')), $cfg);
+    $casos['regra_retido_aliquota_acima_da_faixa'] = array(array_merge($base, array('nfsid' => '307',
+        'nfsiss_retido' => '1', 'nfsaliquota' => '6.0000')), $cfgSimples);
+    $casos['regra_retido_aliquota_abaixo_da_faixa'] = array(array_merge($base, array('nfsid' => '308',
+        'nfsiss_retido' => '1', 'nfsaliquota' => '1.0000')), $cfgSimples);
+    $casos['regra_retido_simples_sem_aliquota'] = array(array_merge($base, array('nfsid' => '309',
+        'nfsiss_retido' => '1', 'nfsaliquota' => null)), $cfgSimples);
+    $cfgRegimeVazio = $cfg;
+    $cfgRegimeVazio['LWNFSE_REG_AP_TRIB_SN'] = '';
+    $casos['regra_retido_regime_vazio'] = array(array_merge($base, array('nfsid' => '310',
+        'nfsiss_retido' => '1', 'nfsaliquota' => '3.5000')), $cfgRegimeVazio);
+    $casos['regra_retido_sem_tomador'] = array(array_merge($base, array('nfsid' => '311',
+        'nfsiss_retido' => '1', 'pesid' => null)), $cfg);
+    $casos['regra_retido_cpf_sem_endereco'] = array(array_merge($base, $semEndereco, $cpf, array('nfsid' => '312',
+        'nfsiss_retido' => '1')), $cfg);
+    $casos['regra_cnpj_sem_endereco'] = array(array_merge($base, $semEndereco, array('nfsid' => '313')), $cfg);
+
+    // Formato e combinação estrutural: continuam recusados.
+    $casos['formato_documento_curto'] = array(array_merge($base, array('nfsid' => '321', 'pescpfcnpj' => '123')), $cfg);
+    $casos['formato_documento_ausente'] = array(array_merge($base, array('nfsid' => '322', 'pescpfcnpj' => null)), $cfg);
+    $casos['formato_ctm_quatro_digitos'] = array(array_merge($base, array('nfsid' => '323', 'ctmcodigo' => '1234')), $cfg);
+    $casos['formato_ctm_sem_digitos'] = array(array_merge($base, array('nfsid' => '324', 'ctmcodigo' => 'abc')), $cfg);
+    $casos['formato_valor_negativo'] = array(array_merge($base, array('nfsid' => '325', 'nfsvalortotal' => '-10.00')), $cfg);
+    $casos['formato_endereco_incompleto'] = array(array_merge($base, $semEndereco, $cpf, array('nfsid' => '326',
+        'pescep' => '30130-010')), $cfg);
+
+    // Casas decimais: zeros além da segunda casa não mudam o valor; casa
+    // significativa além da segunda, vírgula ou texto deixam de ser
+    // convertidos em silêncio.
+    $casos['casas_valor_zeros_a_direita'] = array(array_merge($base, array('nfsid' => '331',
+        'nfsvalortotal' => '1500.5000')), $cfg);
+    $casos['casas_valor_tres_casas'] = array(array_merge($base, array('nfsid' => '332', 'nfsvalortotal' => '1500.123')), $cfg);
+    $casos['casas_valor_virgula'] = array(array_merge($base, array('nfsid' => '333', 'nfsvalortotal' => '1500,50')), $cfg);
+    $casos['casas_aliquota_quatro_casas'] = array(array_merge($base, array('nfsid' => '334',
+        'nfsiss_retido' => '1', 'nfsaliquota' => '3.4567')), $cfgSimples);
+
+    return $casos;
+}
+
+// Combinações das chaves da apiDetalhe (ligadas, desligadas e inválidas).
+// Cada uma é somada à configuração do caso.
 function fixture_combinacoes_cfg()
 {
     $vTotTrib = 'nfsvtottribfed,nfsvtottribest,nfsvtottribmun';
