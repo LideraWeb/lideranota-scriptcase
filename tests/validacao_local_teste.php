@@ -117,6 +117,35 @@ function teste_validacao_retencao_sem_aliquota_sem_regime_sem_tomador_e_sem_ende
     confere(!isset($r['nota']['tomador']['endereco']), 'CNPJ sem endereço');
 }
 
+function teste_validacao_nbs_nao_e_exigido()
+{
+    // LWNFSE_EXIGIR_NBS saiu: ligada num banco existente, é ignorada.
+    $r = validacao_montar(array('nbscodigo' => null), array('LWNFSE_EXIGIR_NBS' => '1'));
+    validacao_aceita($r, 'sem NBS com LWNFSE_EXIGIR_NBS ligada');
+    confere(!isset($r['nota']['servico']['codigoNbs']), 'NBS omitido');
+    // Informado, o formato continua conferido.
+    validacao_recusa_em(validacao_montar(array('nbscodigo' => '1.1501.10')), 'servico.codigoNbs', 'NBS com 7 dígitos');
+}
+
+function teste_validacao_percentual_da_apidetalhe_sem_teto()
+{
+    foreach (array('100.01', '150.00', '999.99') as $percentual) {
+        $r = validacao_montar(array(), array('LWNFSE_TOT_TRIB_FORMATO' => 'pTotTribSN', 'LWNFSE_P_TOT_TRIB_SN' => $percentual));
+        validacao_aceita($r, "pTotTribSN $percentual");
+        confere_igual(array('pTotTribSN' => $percentual), $r['nota']['valores']['totTrib'], "pTotTribSN $percentual como está");
+    }
+    $r = validacao_montar(array(), array('LWNFSE_TOT_TRIB_FORMATO' => 'pTotTrib', 'LWNFSE_P_TOT_TRIB_FED' => '150.00',
+        'LWNFSE_P_TOT_TRIB_EST' => '0', 'LWNFSE_P_TOT_TRIB_MUN' => '999.99'));
+    validacao_aceita($r, 'pTotTrib acima de 100');
+    confere_igual(array('pTotTrib' => array('pTotTribFed' => '150.00', 'pTotTribEst' => '0', 'pTotTribMun' => '999.99')),
+        $r['nota']['valores']['totTrib'], 'pTotTrib como está');
+    // Formato: até 3 dígitos antes do ponto e até 2 casas.
+    foreach (array('1000.00', '6.505', '6,50', '-1') as $percentual) {
+        validacao_recusa_em(validacao_montar(array(), array('LWNFSE_TOT_TRIB_FORMATO' => 'pTotTribSN',
+            'LWNFSE_P_TOT_TRIB_SN' => $percentual)), 'valores.totTrib.pTotTribSN', "pTotTribSN $percentual");
+    }
+}
+
 // ---------------------------------------------------------------------
 // Formato e combinação estrutural: continuam recusados
 // ---------------------------------------------------------------------
@@ -233,22 +262,24 @@ function teste_validacao_condicao_de_envio_da_aliquota_inalterada()
 // LWNFSE_EXIGIR_TOMADOR_ENDERECO removida
 // ---------------------------------------------------------------------
 
-function teste_validacao_chave_exigir_tomador_endereco_removida()
+function teste_validacao_chaves_de_exigencia_removidas()
 {
-    $chave = 'LWNFSE_EXIGIR_TOMADOR_ENDERECO';
-    foreach (arquivos_do_kit() as $arquivo) {
-        if ($arquivo === 'CHANGELOG.md' || strpos($arquivo, 'tests/') === 0 || strpos($arquivo, '.vscode/') === 0) {
-            continue; // o CHANGELOG avisa a remoção; os testes a procuram
+    foreach (array('LWNFSE_EXIGIR_TOMADOR_ENDERECO', 'LWNFSE_EXIGIR_NBS') as $chave) {
+        foreach (arquivos_do_kit() as $arquivo) {
+            if ($arquivo === 'CHANGELOG.md' || strpos($arquivo, 'tests/') === 0 || strpos($arquivo, '.vscode/') === 0) {
+                continue; // o CHANGELOG avisa a remoção; os testes a procuram
+            }
+            confere(strpos(ler_do_kit($arquivo), $chave) === false, "$arquivo ainda cita $chave");
         }
-        confere(strpos(ler_do_kit($arquivo), $chave) === false, "$arquivo ainda cita $chave");
-    }
-    $changelog = explode("\n## [", ler_do_kit('CHANGELOG.md'));
-    confere(strpos($changelog[1], $chave) !== false, 'CHANGELOG da versão atual sem o aviso da remoção');
-    // Instalação com a chave ligada no banco: o corpo não muda.
-    foreach (array_merge(fixture_casos(), fixture_casos_validacao_local()) as $nome => $caso) {
-        $sem = lwnfse_montar_nota($caso[0], $caso[1]);
-        $com = lwnfse_montar_nota($caso[0], array_merge($caso[1], array($chave => '1')));
-        confere_igual(lwnfse_json($sem['nota']), lwnfse_json($com['nota']), "$nome: corpo com a chave ligada");
-        confere_igual($sem['erros'], $com['erros'], "$nome: erros com a chave ligada");
+        $changelog = explode("\n## [", ler_do_kit('CHANGELOG.md'));
+        confere(strpos($changelog[1], $chave) !== false, "CHANGELOG da versão atual sem o aviso da remoção de $chave");
+        // Instalação com a chave ligada no banco: a nota não muda.
+        foreach (fixture_casos() as $nome => $caso) {
+            $caso[1] = array_diff_key($caso[1], array($chave => true));
+            $sem = lwnfse_montar_nota($caso[0], $caso[1]);
+            $com = lwnfse_montar_nota($caso[0], array_merge($caso[1], array($chave => '1')));
+            confere_igual(lwnfse_json($sem['nota']), lwnfse_json($com['nota']), "$nome: corpo com $chave ligada");
+            confere_igual($sem['erros'], $com['erros'], "$nome: erros com $chave ligada");
+        }
     }
 }

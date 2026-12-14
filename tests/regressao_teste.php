@@ -16,7 +16,8 @@
 //   (a) notas que a 1.1.0 recusava localmente por regra que a API e a
 //       Sefin decidem: o erro dessa regra sai (e, se for o único, a nota
 //       passa a ser enviada); a recusa de formato que sobra tem mensagem
-//       própria;
+//       própria. Inclui as combinações da apiDetalhe com percentual do
+//       totTrib acima de 100 (o teto sai, fica o formato até 999.99);
 //   (b) notas com valor fora do formato do contrato que a 1.1.0
 //       arredondava ou convertia em silêncio: passam a ser recusadas.
 // Qualquer outra diferença reprova.
@@ -73,6 +74,7 @@ function regressao_erro_de_regra_retirada($erro)
         array('tomador', 'ISS retido exige tomador identificado.'),
         array('tomador.endereco', 'ISS retido exige o endereço do tomador.'),
         array('tomador.endereco', 'Tomador com CNPJ exige endereço; cadastre-o em pessoa.'),
+        array('servico.codigoNbs', 'Este prestador exige o código NBS de 9 dígitos na nota.'),
     );
     if (in_array(array($erro['campo'], $erro['mensagem']), $exatos, true)) {
         return true;
@@ -109,6 +111,10 @@ function regressao_diferencas_esperadas()
         'regra_retido_sem_tomador' => array('categoria' => 'a'),
         'regra_retido_cpf_sem_endereco' => array('categoria' => 'a'),
         'regra_cnpj_sem_endereco' => array('categoria' => 'a'),
+        'regra_nbs_exigido_sem_nbs' => array('categoria' => 'a'),
+        'regra_percentual_sn_acima_de_100' => array('categoria' => 'a'),
+        'regra_percentual_ptottrib_acima_de_100' => array('categoria' => 'a'),
+        'formato_percentual_quatro_digitos' => array('categoria' => 'a'),
         // (a) a recusa continua, só por formato, com mensagem própria.
         'formato_documento_curto' => array('categoria' => 'a', 'troca' => array(array($dv, regressao_msg_documento()))),
         'formato_documento_ausente' => array('categoria' => 'a', 'troca' => array(array($dv, regressao_msg_documento()))),
@@ -127,6 +133,61 @@ function regressao_diferencas_esperadas()
     );
 }
 
+// Combinações da apiDetalhe que mudam em qualquer nota: percentual do
+// totTrib acima de 100 (o teto sai) e percentual ausente (a mensagem de
+// formato deixa de citar o teto).
+function regressao_combinacoes_que_mudam()
+{
+    return array('p_tot_trib_sn_invalido', 'p_tot_trib_incompleto');
+}
+
+// Teto de 100 do percentual do totTrib vindo da apiDetalhe: o erro da
+// 1.1.0 sai quando o valor está no formato (até 3 dígitos antes do ponto,
+// até 2 casas) e troca de mensagem quando não está. Saindo todos os erros
+// do formato, o totTrib passa a ir com os valores da apiDetalhe.
+// Devolve array(erros, totTrib|null, mudou).
+function regressao_ajuste_percentual($erros, $cfg)
+{
+    $chaves = array('valores.totTrib.pTotTribSN' => 'SN', 'valores.totTrib.pTotTrib.pTotTribFed' => 'FED',
+        'valores.totTrib.pTotTrib.pTotTribEst' => 'EST', 'valores.totTrib.pTotTrib.pTotTribMun' => 'MUN');
+    $restantes = array();
+    $mudou = false;
+    foreach ($erros as $erro) {
+        if (!isset($chaves[$erro['campo']]) || strpos($erro['mensagem'], 'deve ser percentual de 0 a 100') === false) {
+            $restantes[] = $erro;
+            continue;
+        }
+        $mudou = true;
+        $valor = trim((string) lwnfse_cfg($cfg, 'LWNFSE_P_TOT_TRIB_' . $chaves[$erro['campo']], ''));
+        if (preg_match('/^(0|[1-9][0-9]{0,2})(\.[0-9]{1,2})?$/', $valor) !== 1) {
+            $erro['mensagem'] = 'LWNFSE_P_TOT_TRIB_' . $chaves[$erro['campo']]
+                . ' deve ser percentual com ponto, até 3 dígitos antes do ponto e até 2 casas (ex.: '
+                . ($chaves[$erro['campo']] === 'SN' ? '6.00' : '13.45') . ').';
+            $restantes[] = $erro;
+        }
+    }
+    $totTrib = null;
+    if ($mudou) {
+        $pendentes = 0;
+        foreach ($restantes as $erro) {
+            if (strpos($erro['campo'], 'valores.totTrib') === 0) {
+                $pendentes++;
+            }
+        }
+        $formato = trim((string) lwnfse_cfg($cfg, 'LWNFSE_TOT_TRIB_FORMATO', ''));
+        if ($pendentes === 0 && $formato === 'pTotTribSN') {
+            $totTrib = array('pTotTribSN' => trim((string) lwnfse_cfg($cfg, 'LWNFSE_P_TOT_TRIB_SN', '')));
+        } elseif ($pendentes === 0 && $formato === 'pTotTrib') {
+            $grupo = array();
+            foreach (array('Fed' => 'FED', 'Est' => 'EST', 'Mun' => 'MUN') as $sufixo => $chave) {
+                $grupo['pTotTrib' . $sufixo] = trim((string) lwnfse_cfg($cfg, 'LWNFSE_P_TOT_TRIB_' . $chave, ''));
+            }
+            $totTrib = array('pTotTrib' => $grupo);
+        }
+    }
+    return array($restantes, $totTrib, $mudou);
+}
+
 // Campos cujos erros vêm antes dos da alíquota na montagem.
 function regressao_erro_antes_da_aliquota($campo)
 {
@@ -139,20 +200,24 @@ function regressao_erro_antes_da_aliquota($campo)
 }
 
 // Saída esperada da 1.2.0 para uma nota: a da 1.1.0, com o ajuste da
-// lista fechada, se a nota estiver nela. Devolve array(saída, mudou).
-function regressao_esperado($nome, $anterior)
+// lista fechada, se a nota ou a combinação estiver nela. Devolve
+// array(saída, mudou).
+function regressao_esperado($nome, $combo, $anterior, $cfg)
 {
     $lista = regressao_diferencas_esperadas();
-    if (!isset($lista[$nome])) {
+    $porNota = isset($lista[$nome]);
+    $porCombinacao = in_array($combo, regressao_combinacoes_que_mudam(), true);
+    if (!$porNota && !$porCombinacao) {
         return array($anterior, false);
     }
-    $d = $lista[$nome];
+    $d = $porNota ? $lista[$nome] : array('categoria' => 'a');
     $sai = isset($d['sai']) ? $d['sai'] : array();
     $erros = array();
-    $aplicou = false;
     $saiuFaixa = false;
-    foreach ($anterior['erros'] as $erro) {
-        if (in_array(array($erro['campo'], $erro['mensagem']), $sai, true) || regressao_erro_de_regra_retirada($erro)) {
+    list($errosAnteriores, $totTrib, $mudouPercentual) = regressao_ajuste_percentual($anterior['erros'], $cfg);
+    $aplicou = $mudouPercentual;
+    foreach ($errosAnteriores as $erro) {
+        if ($porNota && (in_array(array($erro['campo'], $erro['mensagem']), $sai, true) || regressao_erro_de_regra_retirada($erro))) {
             $aplicou = true;
             $saiuFaixa = $saiuFaixa || strpos($erro['mensagem'], 'fora da faixa') !== false;
         } else {
@@ -200,6 +265,19 @@ function regressao_esperado($nome, $anterior)
             }
             $corpo['valores'] = $valores;
         }
+    }
+    if ($totTrib !== null) {
+        $valores = array();
+        foreach ($corpo['valores'] as $chave => $valor) {
+            if ($chave === 'tribFed') {
+                $valores['totTrib'] = $totTrib;
+            }
+            $valores[$chave] = $valor;
+        }
+        if (!isset($valores['totTrib'])) {
+            $valores['totTrib'] = $totTrib;
+        }
+        $corpo['valores'] = $valores;
     }
     $saida = array('ok' => count($erros) === 0, 'idOperacao' => $anterior['idOperacao'], 'erros' => $erros,
         'corpo' => $aplicou ? lwnfse_json($corpo) : $anterior['corpo']);
@@ -252,13 +330,17 @@ function regressao_1_1_0($variante)
     }
     confere_igual($esperados, array_keys($anterior), 'casos da fixture 1.1.0 e de notas.php divergem');
     $mudaram = array();
+    $combinacoesQueMudaram = array();
     foreach ($casos as $nome => $caso) {
         foreach (fixture_combinacoes_cfg() as $combo => $extra) {
             $cfg = array_merge($caso[1], $extra);
             $r = lwnfse_montar_nota(regressao_variante($caso[0], $cfg, $variante), $cfg);
-            list($esperado, $mudou) = regressao_esperado($nome, $anterior[$nome . '|' . $combo]);
+            list($esperado, $mudou) = regressao_esperado($nome, $combo, $anterior[$nome . '|' . $combo], $cfg);
             regressao_confere($esperado, $r, "colunas $variante, $nome|$combo");
-            if ($mudou) {
+            if ($mudou && in_array($combo, regressao_combinacoes_que_mudam(), true)) {
+                $combinacoesQueMudaram[$combo] = true;
+            }
+            if ($mudou && !in_array($combo, regressao_combinacoes_que_mudam(), true)) {
                 $mudaram[$nome] = true;
             }
         }
@@ -270,6 +352,11 @@ function regressao_1_1_0($variante)
     $mudaram = array_keys($mudaram);
     sort($mudaram);
     confere_igual($lista, $mudaram, 'notas que mudaram em relação à 1.1.0');
+    $combinacoes = regressao_combinacoes_que_mudam();
+    sort($combinacoes);
+    $combinacoesQueMudaram = array_keys($combinacoesQueMudaram);
+    sort($combinacoesQueMudaram);
+    confere_igual($combinacoes, $combinacoesQueMudaram, 'combinações que mudaram em relação à 1.1.0');
 }
 
 function teste_regressao_1_1_0_colunas_opcionais_ausentes()

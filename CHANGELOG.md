@@ -37,7 +37,10 @@ disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
     (a nota vai sem ela) e ISS retido com `LWNFSE_REG_AP_TRIB_SN` vazia (a
     alíquota não vai);
   - ISS retido sem tomador ou sem endereço do tomador, e tomador com CNPJ
-    sem endereço (o endereço continua indo completo ou não indo).
+    sem endereço (o endereço continua indo completo ou não indo);
+  - percentual do `totTrib` vindo da `apiDetalhe` acima de 100 (fica o
+    formato: até 3 dígitos antes do ponto e até 2 casas, como nas colunas
+    da nota).
 
   Essas notas seguem para a API. Enquanto a API aplicar a regra, ela
   recusa a nota na hora, com o campo e a mensagem dela; quando não
@@ -59,6 +62,11 @@ disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
   endereço; a exigência, quando valer, vem da API e da Sefin. Num banco
   que ainda tenha a chave na `apiDetalhe`, ela é ignorada e pode ser
   apagada. O DDL deixa de criá-la.
+- **Removida a chave opcional `LWNFSE_EXIGIR_NBS`.** Quem a ligou deixa de
+  ter a recusa local de nota sem código NBS; se o NBS for exigido, a API e
+  a Sefin recusam. Num banco que ainda tenha a chave, ela é ignorada e
+  pode ser apagada. O DDL deixa de criá-la. O NBS informado continua com
+  o formato conferido (9 dígitos).
 
 ### Outras mudanças
 
@@ -67,6 +75,9 @@ disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
   (`lideranota-scriptcase-1.2.0.zip`), *pre-release* enquanto a produção
   da API estiver abaixo da `api-minima`. Use *Watch → Custom → Releases*
   para receber aviso.
+- **Mantidas:** a recusa de tomador do exterior (o contrato só aceita
+  tomador nacional) e a lista branca `LWNFSE_SERVICOS_PERMITIDOS`, filtro
+  do próprio integrador, desligada por padrão.
 - **Documentação.** `docs/estrutura-das-aplicacoes.md` descreve a
   validação local que fica (formato e combinações estruturais do
   contrato).

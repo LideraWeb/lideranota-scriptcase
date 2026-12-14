@@ -28,7 +28,6 @@
 //
 // Chaves opcionais de $cfg (apiDetalhe). TODAS nascem DESLIGADAS: sem
 // elas, uma instalação existente envia exatamente a mesma requisição.
-//   LWNFSE_EXIGIR_NBS               exige codigoNbs de 9 dígitos na nota
 //   LWNFSE_SERVICOS_PERMITIDOS      lista branca de codigoTributacaoNacional
 //   LWNFSE_COLUNA_RETENCAO          coluna de ISS retido (padrão nfsiss_retido)
 //   LWNFSE_COLUNA_PAIS              coluna do país do tomador (padrão pespais)
@@ -1118,8 +1117,10 @@ function lwnfse_montar_nota($nota, $cfg)
         $erros[] = array('campo' => 'servico.codigoTributacaoNacional', 'mensagem' => 'Código de tributação nacional deve ter 6 dígitos.');
     } else {
         // Lista branca de serviços do próprio integrador, por prestador.
-        // Vazia = sem filtro (padrão). Não é regra da API: serve para o
-        // operador não emitir serviço que o sistema não deve faturar.
+        // Vazia = sem filtro (padrão). Não é regra da API. Serviço sem
+        // classificação IBS/CBS na nota nem no cadastro, com o grupo
+        // IBS/CBS a enviar, é recusado pela API; com a lista, o operador
+        // vê o motivo antes de gastar o envio.
         $permitidos = trim((string) lwnfse_cfg($cfg, 'LWNFSE_SERVICOS_PERMITIDOS', ''));
         if ($permitidos !== '') {
             $lista = array();
@@ -1166,11 +1167,6 @@ function lwnfse_montar_nota($nota, $cfg)
         $servico['codigoNbs'] = $nbs;
     } elseif ($nbs !== '') {
         $erros[] = array('campo' => 'servico.codigoNbs', 'mensagem' => 'Código NBS deve ter 9 dígitos.');
-    } elseif (lwnfse_cfg_sim($cfg, 'LWNFSE_EXIGIR_NBS', '0')) {
-        // Com o envio de IBS/CBS ligado, o cNBS é obrigatório quando o
-        // serviço não o tem cadastrado na API LideraNota (regra E0322).
-        $erros[] = array('campo' => 'servico.codigoNbs',
-            'mensagem' => 'Este prestador exige o código NBS de 9 dígitos na nota.');
     }
     $municipio = lwnfse_digitos(lwnfse_campo($nota, 'nfscodmunicipio', ''));
     if (strlen($municipio) === 7) {
@@ -1324,16 +1320,12 @@ function lwnfse_decimal_canonico($valor, $maxInteiro)
     return preg_match('/^(0|[1-9][0-9]{0,' . ((int) $maxInteiro - 1) . '})(\.[0-9]{1,2})?$/', $valor) === 1;
 }
 
-// Percentual do contrato: decimal canônico de 0 a 100, até 2 casas.
+// Percentual do contrato: decimal canônico com até 3 dígitos antes do
+// ponto e até 2 casas (de 0 a 999.99). Só formato: se o percentual faz
+// sentido para a nota, decidem a API LideraNota e a Sefin.
 function lwnfse_percentual_valido($valor)
 {
-    if (!lwnfse_decimal_canonico($valor, 3)) {
-        return false;
-    }
-    $partes = explode('.', $valor);
-    $inteiro = (int) $partes[0];
-    $decimais = isset($partes[1]) ? $partes[1] : '';
-    return $inteiro < 100 || ($inteiro === 100 && trim($decimais, '0') === '');
+    return lwnfse_decimal_canonico($valor, 3);
 }
 
 // Inscrição Municipal do contrato: valor literal, sem ajuste, de 1 a 15
@@ -1421,7 +1413,7 @@ function lwnfse_dados_fiscais_da_nota($nota, $cfg)
             $r['totTrib'] = array('pTotTribSN' => $percentual);
         } else {
             $r['erros'][] = array('campo' => 'valores.totTrib.pTotTribSN',
-                'mensagem' => 'LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00).');
+                'mensagem' => 'LWNFSE_P_TOT_TRIB_SN deve ser percentual com ponto, até 3 dígitos antes do ponto e até 2 casas (ex.: 6.00).');
         }
     } elseif ($formato === 'pTotTrib') {
         $grupo = array();
@@ -1431,7 +1423,7 @@ function lwnfse_dados_fiscais_da_nota($nota, $cfg)
                 $grupo['pTotTrib' . $sufixo] = $percentual;
             } else {
                 $r['erros'][] = array('campo' => 'valores.totTrib.pTotTrib.pTotTrib' . $sufixo,
-                    'mensagem' => 'LWNFSE_P_TOT_TRIB_' . $chaveCfg . ' deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45).');
+                    'mensagem' => 'LWNFSE_P_TOT_TRIB_' . $chaveCfg . ' deve ser percentual com ponto, até 3 dígitos antes do ponto e até 2 casas (ex.: 13.45).');
             }
         }
         if (count($grupo) === 3) {

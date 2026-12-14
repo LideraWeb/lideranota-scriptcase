@@ -90,7 +90,7 @@ function teste_fiscais_tot_trib_um_formato_sem_calculo()
         array('vTotTribFed' => '12.34', 'vTotTribEst' => '0', 'vTotTribMun' => '45.60')))));
 
     // Nada de conversão nem arredondamento: fora do formato, recusa local.
-    foreach (array('6,50', '06.50', '6.505', '100.01', '-1', ' ') as $invalido) {
+    foreach (array('6,50', '06.50', '6.505', '1000.00', '-1', ' ') as $invalido) {
         fiscais_erro_em(fiscais_montar(array('LWNFSE_TOT_TRIB_FORMATO' => 'pTotTribSN', 'LWNFSE_P_TOT_TRIB_SN' => $invalido)),
             'valores.totTrib.pTotTribSN');
     }

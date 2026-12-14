@@ -4900,6 +4900,835 @@
             ],
             "corpo": "{\"idOperacao\":\"LW-NFS-313\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"0\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\"},\"emitente\":{\"regApTribSN\":2,\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"},\"ibsCbs\":{\"enviar\":true}}"
         },
+        "regra_nbs_exigido_sem_nbs|sem_chaves": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|chaves_desligadas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|reg_ap_trib_sn_1": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":1}}"
+        },
+        "regra_nbs_exigido_sem_nbs|reg_ap_trib_sn_2": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2}}"
+        },
+        "regra_nbs_exigido_sem_nbs|reg_ap_trib_sn_3": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":3}}"
+        },
+        "regra_nbs_exigido_sem_nbs|reg_ap_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                },
+                {
+                    "campo": "emitente.regApTribSN",
+                    "mensagem": "LWNFSE_ENVIAR_REG_AP_TRIB_SN ligada exige LWNFSE_REG_AP_TRIB_SN 1, 2 ou 3."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|im_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "regra_nbs_exigido_sem_nbs|im_sim_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"}}"
+        },
+        "regra_nbs_exigido_sem_nbs|im_nao_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":false}}"
+        },
+        "regra_nbs_exigido_sem_nbs|im_sem_envio": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|im_invalida": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                },
+                {
+                    "campo": "emitente.inscricaoMunicipal",
+                    "mensagem": "LWNFSE_INSCRICAO_MUNICIPAL deve ter de 1 a 15 caracteres válidos."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "regra_nbs_exigido_sem_nbs|im_envio_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                },
+                {
+                    "campo": "emitente.enviarInscricaoMunicipal",
+                    "mensagem": "LWNFSE_ENVIAR_IM aceita vazio (desligada), sim ou nao."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|ibscbs_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"ibsCbs\":{\"enviar\":true}}"
+        },
+        "regra_nbs_exigido_sem_nbs|ibscbs_nao": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"ibsCbs\":{\"enviar\":false}}"
+        },
+        "regra_nbs_exigido_sem_nbs|ibscbs_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                },
+                {
+                    "campo": "ibsCbs.enviar",
+                    "mensagem": "LWNFSE_IBSCBS_ENVIAR aceita vazio (desligada), sim ou nao."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|p_tot_trib_sn": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"6.5\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|p_tot_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|p_tot_trib": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTrib\":{\"pTotTribFed\":\"13.45\",\"pTotTribEst\":\"0\",\"pTotTribMun\":\"100.00\"}}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|p_tot_trib_incompleto": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|v_tot_trib": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"vTotTrib\":{\"vTotTribFed\":\"12.34\",\"vTotTribEst\":\"0\",\"vTotTribMun\":\"45.60\"}}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|v_tot_trib_colunas_invalidas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                },
+                {
+                    "campo": "valores.totTrib.vTotTrib",
+                    "mensagem": "LWNFSE_COLUNAS_V_TOT_TRIB deve ter três colunas da nota: federal,estadual,municipal."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|tot_trib_formato_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                },
+                {
+                    "campo": "valores.totTrib",
+                    "mensagem": "LWNFSE_TOT_TRIB_FORMATO aceita vazio ou 0 (desligada), pTotTribSN, pTotTrib ou vTotTrib."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_nbs_exigido_sem_nbs|todas_ligadas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-314",
+            "erros": [
+                {
+                    "campo": "servico.codigoNbs",
+                    "mensagem": "Este prestador exige o código NBS de 9 dígitos na nota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-314\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"0\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2,\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"},\"ibsCbs\":{\"enviar\":true}}"
+        },
+        "regra_percentual_sn_acima_de_100|sem_chaves": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|chaves_desligadas": {
+            "ok": true,
+            "idOperacao": "LW-NFS-315",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|reg_ap_trib_sn_1": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":1}}"
+        },
+        "regra_percentual_sn_acima_de_100|reg_ap_trib_sn_2": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2}}"
+        },
+        "regra_percentual_sn_acima_de_100|reg_ap_trib_sn_3": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":3}}"
+        },
+        "regra_percentual_sn_acima_de_100|reg_ap_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "emitente.regApTribSN",
+                    "mensagem": "LWNFSE_ENVIAR_REG_AP_TRIB_SN ligada exige LWNFSE_REG_AP_TRIB_SN 1, 2 ou 3."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|im_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "regra_percentual_sn_acima_de_100|im_sim_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"}}"
+        },
+        "regra_percentual_sn_acima_de_100|im_nao_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":false}}"
+        },
+        "regra_percentual_sn_acima_de_100|im_sem_envio": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|im_invalida": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "emitente.inscricaoMunicipal",
+                    "mensagem": "LWNFSE_INSCRICAO_MUNICIPAL deve ter de 1 a 15 caracteres válidos."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "regra_percentual_sn_acima_de_100|im_envio_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "emitente.enviarInscricaoMunicipal",
+                    "mensagem": "LWNFSE_ENVIAR_IM aceita vazio (desligada), sim ou nao."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|ibscbs_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"ibsCbs\":{\"enviar\":true}}"
+        },
+        "regra_percentual_sn_acima_de_100|ibscbs_nao": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"ibsCbs\":{\"enviar\":false}}"
+        },
+        "regra_percentual_sn_acima_de_100|ibscbs_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "ibsCbs.enviar",
+                    "mensagem": "LWNFSE_IBSCBS_ENVIAR aceita vazio (desligada), sim ou nao."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|p_tot_trib_sn": {
+            "ok": true,
+            "idOperacao": "LW-NFS-315",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"6.5\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|p_tot_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|p_tot_trib": {
+            "ok": true,
+            "idOperacao": "LW-NFS-315",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTrib\":{\"pTotTribFed\":\"13.45\",\"pTotTribEst\":\"0\",\"pTotTribMun\":\"100.00\"}}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|p_tot_trib_incompleto": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|v_tot_trib": {
+            "ok": true,
+            "idOperacao": "LW-NFS-315",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"vTotTrib\":{\"vTotTribFed\":\"12.34\",\"vTotTribEst\":\"0\",\"vTotTribMun\":\"45.60\"}}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|v_tot_trib_colunas_invalidas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.vTotTrib",
+                    "mensagem": "LWNFSE_COLUNAS_V_TOT_TRIB deve ter três colunas da nota: federal,estadual,municipal."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|tot_trib_formato_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-315",
+            "erros": [
+                {
+                    "campo": "valores.totTrib",
+                    "mensagem": "LWNFSE_TOT_TRIB_FORMATO aceita vazio ou 0 (desligada), pTotTribSN, pTotTrib ou vTotTrib."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_sn_acima_de_100|todas_ligadas": {
+            "ok": true,
+            "idOperacao": "LW-NFS-315",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-315\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"0\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2,\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"},\"ibsCbs\":{\"enviar\":true}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|sem_chaves": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|chaves_desligadas": {
+            "ok": true,
+            "idOperacao": "LW-NFS-316",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|reg_ap_trib_sn_1": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":1}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|reg_ap_trib_sn_2": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|reg_ap_trib_sn_3": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":3}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|reg_ap_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "emitente.regApTribSN",
+                    "mensagem": "LWNFSE_ENVIAR_REG_AP_TRIB_SN ligada exige LWNFSE_REG_AP_TRIB_SN 1, 2 ou 3."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|im_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|im_sim_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|im_nao_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":false}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|im_sem_envio": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|im_invalida": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "emitente.inscricaoMunicipal",
+                    "mensagem": "LWNFSE_INSCRICAO_MUNICIPAL deve ter de 1 a 15 caracteres válidos."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|im_envio_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "emitente.enviarInscricaoMunicipal",
+                    "mensagem": "LWNFSE_ENVIAR_IM aceita vazio (desligada), sim ou nao."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|ibscbs_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"ibsCbs\":{\"enviar\":true}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|ibscbs_nao": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"ibsCbs\":{\"enviar\":false}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|ibscbs_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "ibsCbs.enviar",
+                    "mensagem": "LWNFSE_IBSCBS_ENVIAR aceita vazio (desligada), sim ou nao."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribFed",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_FED deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|p_tot_trib_sn": {
+            "ok": true,
+            "idOperacao": "LW-NFS-316",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"6.5\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|p_tot_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|p_tot_trib": {
+            "ok": true,
+            "idOperacao": "LW-NFS-316",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTrib\":{\"pTotTribFed\":\"13.45\",\"pTotTribEst\":\"0\",\"pTotTribMun\":\"100.00\"}}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|p_tot_trib_incompleto": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|v_tot_trib": {
+            "ok": true,
+            "idOperacao": "LW-NFS-316",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"vTotTrib\":{\"vTotTribFed\":\"12.34\",\"vTotTribEst\":\"0\",\"vTotTribMun\":\"45.60\"}}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|v_tot_trib_colunas_invalidas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.vTotTrib",
+                    "mensagem": "LWNFSE_COLUNAS_V_TOT_TRIB deve ter três colunas da nota: federal,estadual,municipal."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|tot_trib_formato_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-316",
+            "erros": [
+                {
+                    "campo": "valores.totTrib",
+                    "mensagem": "LWNFSE_TOT_TRIB_FORMATO aceita vazio ou 0 (desligada), pTotTribSN, pTotTrib ou vTotTrib."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "regra_percentual_ptottrib_acima_de_100|todas_ligadas": {
+            "ok": true,
+            "idOperacao": "LW-NFS-316",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-316\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"0\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2,\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"},\"ibsCbs\":{\"enviar\":true}}"
+        },
         "formato_documento_curto|sem_chaves": {
             "ok": false,
             "idOperacao": "LW-NFS-321",
@@ -6324,6 +7153,250 @@
                 }
             ],
             "corpo": "{\"idOperacao\":\"LW-NFS-325\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":-10,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"0\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2,\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"},\"ibsCbs\":{\"enviar\":true}}"
+        },
+        "formato_percentual_quatro_digitos|sem_chaves": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|chaves_desligadas": {
+            "ok": true,
+            "idOperacao": "LW-NFS-327",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|reg_ap_trib_sn_1": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":1}}"
+        },
+        "formato_percentual_quatro_digitos|reg_ap_trib_sn_2": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2}}"
+        },
+        "formato_percentual_quatro_digitos|reg_ap_trib_sn_3": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":3}}"
+        },
+        "formato_percentual_quatro_digitos|reg_ap_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "emitente.regApTribSN",
+                    "mensagem": "LWNFSE_ENVIAR_REG_AP_TRIB_SN ligada exige LWNFSE_REG_AP_TRIB_SN 1, 2 ou 3."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|im_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "formato_percentual_quatro_digitos|im_sim_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"}}"
+        },
+        "formato_percentual_quatro_digitos|im_nao_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":false}}"
+        },
+        "formato_percentual_quatro_digitos|im_sem_envio": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|im_invalida": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "emitente.inscricaoMunicipal",
+                    "mensagem": "LWNFSE_INSCRICAO_MUNICIPAL deve ter de 1 a 15 caracteres válidos."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "formato_percentual_quatro_digitos|im_envio_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "emitente.enviarInscricaoMunicipal",
+                    "mensagem": "LWNFSE_ENVIAR_IM aceita vazio (desligada), sim ou nao."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|ibscbs_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"ibsCbs\":{\"enviar\":true}}"
+        },
+        "formato_percentual_quatro_digitos|ibscbs_nao": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"ibsCbs\":{\"enviar\":false}}"
+        },
+        "formato_percentual_quatro_digitos|ibscbs_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "ibsCbs.enviar",
+                    "mensagem": "LWNFSE_IBSCBS_ENVIAR aceita vazio (desligada), sim ou nao."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|p_tot_trib_sn": {
+            "ok": true,
+            "idOperacao": "LW-NFS-327",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"6.5\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|p_tot_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|p_tot_trib": {
+            "ok": true,
+            "idOperacao": "LW-NFS-327",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTrib\":{\"pTotTribFed\":\"13.45\",\"pTotTribEst\":\"0\",\"pTotTribMun\":\"100.00\"}}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|p_tot_trib_incompleto": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|v_tot_trib": {
+            "ok": true,
+            "idOperacao": "LW-NFS-327",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"vTotTrib\":{\"vTotTribFed\":\"12.34\",\"vTotTribEst\":\"0\",\"vTotTribMun\":\"45.60\"}}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|v_tot_trib_colunas_invalidas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib.vTotTrib",
+                    "mensagem": "LWNFSE_COLUNAS_V_TOT_TRIB deve ter três colunas da nota: federal,estadual,municipal."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|tot_trib_formato_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-327",
+            "erros": [
+                {
+                    "campo": "valores.totTrib",
+                    "mensagem": "LWNFSE_TOT_TRIB_FORMATO aceita vazio ou 0 (desligada), pTotTribSN, pTotTrib ou vTotTrib."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}}}"
+        },
+        "formato_percentual_quatro_digitos|todas_ligadas": {
+            "ok": true,
+            "idOperacao": "LW-NFS-327",
+            "erros": [],
+            "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"0\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2,\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"},\"ibsCbs\":{\"enviar\":true}}"
         },
         "formato_endereco_incompleto|sem_chaves": {
             "ok": false,

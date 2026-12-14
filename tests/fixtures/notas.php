@@ -163,6 +163,19 @@ function fixture_casos_validacao_local()
     $casos['regra_retido_cpf_sem_endereco'] = array(array_merge($base, $semEndereco, $cpf, array('nfsid' => '312',
         'nfsiss_retido' => '1')), $cfg);
     $casos['regra_cnpj_sem_endereco'] = array(array_merge($base, $semEndereco, array('nfsid' => '313')), $cfg);
+    $cfgNbs = $cfg;
+    $cfgNbs['LWNFSE_EXIGIR_NBS'] = '1';
+    $casos['regra_nbs_exigido_sem_nbs'] = array(array_merge($base, array('nfsid' => '314', 'nbscodigo' => null)), $cfgNbs);
+    $cfgSnAcima = $cfg;
+    $cfgSnAcima['LWNFSE_TOT_TRIB_FORMATO'] = 'pTotTribSN';
+    $cfgSnAcima['LWNFSE_P_TOT_TRIB_SN'] = '150.00';
+    $casos['regra_percentual_sn_acima_de_100'] = array(array_merge($base, array('nfsid' => '315')), $cfgSnAcima);
+    $cfgPAcima = $cfg;
+    $cfgPAcima['LWNFSE_TOT_TRIB_FORMATO'] = 'pTotTrib';
+    $cfgPAcima['LWNFSE_P_TOT_TRIB_FED'] = '150.00';
+    $cfgPAcima['LWNFSE_P_TOT_TRIB_EST'] = '0';
+    $cfgPAcima['LWNFSE_P_TOT_TRIB_MUN'] = '999.99';
+    $casos['regra_percentual_ptottrib_acima_de_100'] = array(array_merge($base, array('nfsid' => '316')), $cfgPAcima);
 
     // Formato e combinação estrutural: continuam recusados.
     $casos['formato_documento_curto'] = array(array_merge($base, array('nfsid' => '321', 'pescpfcnpj' => '123')), $cfg);
@@ -170,6 +183,10 @@ function fixture_casos_validacao_local()
     $casos['formato_ctm_quatro_digitos'] = array(array_merge($base, array('nfsid' => '323', 'ctmcodigo' => '1234')), $cfg);
     $casos['formato_ctm_sem_digitos'] = array(array_merge($base, array('nfsid' => '324', 'ctmcodigo' => 'abc')), $cfg);
     $casos['formato_valor_negativo'] = array(array_merge($base, array('nfsid' => '325', 'nfsvalortotal' => '-10.00')), $cfg);
+    $cfgSnQuatro = $cfg;
+    $cfgSnQuatro['LWNFSE_TOT_TRIB_FORMATO'] = 'pTotTribSN';
+    $cfgSnQuatro['LWNFSE_P_TOT_TRIB_SN'] = '1000.00';
+    $casos['formato_percentual_quatro_digitos'] = array(array_merge($base, array('nfsid' => '327')), $cfgSnQuatro);
     $casos['formato_endereco_incompleto'] = array(array_merge($base, $semEndereco, $cpf, array('nfsid' => '326',
         'pescep' => '30130-010')), $cfg);
 

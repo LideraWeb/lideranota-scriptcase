@@ -184,7 +184,7 @@ CREATE TABLE `servico` (
   `srvctncodigo`   VARCHAR(6)    NOT NULL COMMENT 'tributacao nacional',
   -- Ate 3 digitos. Varia por municipio. Vazio = campo omitido na nota.
   `srvctmcodigo`   VARCHAR(3)    NULL COMMENT 'tributacao municipal',
-  -- 9 digitos. Obrigatorio so onde LWNFSE_EXIGIR_NBS estiver ligado.
+  -- 9 digitos. Se a nota exige o NBS, decide a API LideraNota.
   `srvnbscodigo`   VARCHAR(12)   NULL COMMENT 'NBS',
   `srvvalor`       DECIMAL(15,2) NULL COMMENT 'valor sugerido',
   `srvaliquota`    DECIMAL(7,4)  NULL COMMENT 'aliquota do Simples, em percentual',
@@ -412,7 +412,6 @@ INSERT INTO `apiDetalhe` (`apd_apiid`, `apdparametro`, `apdvalor`, `apdobs`) VAL
   (5, 'LWNFSE_TIMEZONE',       '',         'vazio = NOW() do MySQL; ex.: America/Sao_Paulo'),
 
   -- ---- exigências opcionais ---------------------------------------
-  (5, 'LWNFSE_EXIGIR_NBS',     '0',        'exige NBS de 9 digitos'),
   (5, 'LWNFSE_SERVICOS_PERMITIDOS', '',    'lista branca de codigos, separada por virgula'),
   (5, 'LWNFSE_COLUNA_RETENCAO', 'nfsiss_retido', 'coluna de ISS retido'),
   (5, 'LWNFSE_COLUNA_PAIS',    'pespais',  'coluna do pais do tomador'),

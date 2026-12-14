@@ -173,11 +173,14 @@ API) só o que o contrato da API não aceita por formato ou estrutura:
   da segunda casa não mudam o valor (`3.5000` vale 3,50), mas o kit
   **não arredonda nem converte**: `3.4567`, `1500.123` ou `1500,50` são
   recusados, para o operador corrigir na nota;
+- percentual do `totTrib` da `apiDetalhe` (`LWNFSE_P_TOT_TRIB_*`) fora do
+  formato: até 3 dígitos antes do ponto e até 2 casas, sem teto de 100;
 - as combinações da seção 8.3.
 
 Valor mínimo, faixa da alíquota do Simples, alíquota exigida com ISS
-retido, tomador e endereço exigidos pela retenção ou pelo CNPJ e dígito
-verificador do documento ficam com a API e a Sefin: a nota segue, e a
+retido, tomador e endereço exigidos pela retenção ou pelo CNPJ, NBS
+exigido, teto do percentual e dígito verificador do documento ficam com a
+API e a Sefin: a nota segue, e a
 recusa, se houver, volta pelo caminho de erro de sempre. A condição de
 envio da alíquota do Simples não muda: só com ISS retido e
 `LWNFSE_REG_AP_TRIB_SN = 1`; sem alíquota informada, a nota vai sem ela.
