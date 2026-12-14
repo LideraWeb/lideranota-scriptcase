@@ -228,3 +228,27 @@ function teste_validacao_condicao_de_envio_da_aliquota_inalterada()
     $r = validacao_montar($nota, array('LWNFSE_REG_AP_TRIB_SN' => '1'));
     confere_igual(array('valorServico', 'issRetido', 'aliquotaSimples'), array_keys($r['nota']['valores']), 'ordem em valores');
 }
+
+// ---------------------------------------------------------------------
+// LWNFSE_EXIGIR_TOMADOR_ENDERECO removida
+// ---------------------------------------------------------------------
+
+function teste_validacao_chave_exigir_tomador_endereco_removida()
+{
+    $chave = 'LWNFSE_EXIGIR_TOMADOR_ENDERECO';
+    foreach (arquivos_do_kit() as $arquivo) {
+        if ($arquivo === 'CHANGELOG.md' || strpos($arquivo, 'tests/') === 0 || strpos($arquivo, '.vscode/') === 0) {
+            continue; // o CHANGELOG avisa a remoção; os testes a procuram
+        }
+        confere(strpos(ler_do_kit($arquivo), $chave) === false, "$arquivo ainda cita $chave");
+    }
+    $changelog = explode("\n## [", ler_do_kit('CHANGELOG.md'));
+    confere(strpos($changelog[1], $chave) !== false, 'CHANGELOG da versão atual sem o aviso da remoção');
+    // Instalação com a chave ligada no banco: o corpo não muda.
+    foreach (array_merge(fixture_casos(), fixture_casos_validacao_local()) as $nome => $caso) {
+        $sem = lwnfse_montar_nota($caso[0], $caso[1]);
+        $com = lwnfse_montar_nota($caso[0], array_merge($caso[1], array($chave => '1')));
+        confere_igual(lwnfse_json($sem['nota']), lwnfse_json($com['nota']), "$nome: corpo com a chave ligada");
+        confere_igual($sem['erros'], $com['erros'], "$nome: erros com a chave ligada");
+    }
+}

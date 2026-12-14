@@ -3,6 +3,79 @@
 Todas as mudanças relevantes do kit ficam registradas aqui, da mais nova
 para a mais antiga. Cada entrada diz a versão da API que motivou a mudança.
 
+## [1.2.0] — pré-lançamento
+
+Exige a API LideraNota `v0.15.0` ou superior (máxima testada: `v0.15.0`).
+Versão minor: nenhuma coluna, chave nova ou mudança de esquema. O kit
+deixa de recusar antes do envio o que a API e a Sefin decidem e deixa de
+arredondar números. Toda nota que a versão anterior enviava sai igual,
+exceto a com número fora do formato do contrato, que ela arredondava ou
+convertia (`3.4567` ia como 3,46; `.50` ia como 0,5) e que agora é
+recusada (ver abaixo).
+
+### Origem
+
+A API LideraNota passa a deixar para a Sefin as regras fiscais de
+presença, de faixa e de dígito verificador e a validar só o formato e a
+estrutura do contrato. O kit fazia as mesmas conferências antes do envio
+e ficava mais restrito que a API: barrava nota que a Sefin aceitaria. Além
+disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
+
+### Mudança de comportamento
+
+- **Regras locais retiradas.** O kit deixa de recusar antes do envio:
+  - CPF/CNPJ do tomador com dígito verificador inválido (o formato
+    continua conferido: 11 dígitos, ou 14 caracteres com os 2 últimos
+    numéricos);
+  - código de tributação municipal `000` (vai como está) ou vazio (passa
+    a ser omitido da nota); mais de 3 dígitos continua recusado;
+  - valor do serviço menor que 0,01 (`0` vai; negativo continua
+    recusado, por formato);
+  - alíquota do Simples fora da faixa de 1,8 a 5 (o formato continua
+    conferido);
+  - ISS retido de prestador que apura o ISSQN pelo Simples sem a alíquota
+    (a nota vai sem ela) e ISS retido com `LWNFSE_REG_AP_TRIB_SN` vazia (a
+    alíquota não vai);
+  - ISS retido sem tomador ou sem endereço do tomador, e tomador com CNPJ
+    sem endereço (o endereço continua indo completo ou não indo).
+
+  Essas notas seguem para a API. Enquanto a API aplicar a regra, ela
+  recusa a nota na hora, com o campo e a mensagem dela; quando não
+  aplicar, a nota segue para a Sefin, e a autorização ou a rejeição chega
+  pela consulta e pelo webhook. A condição de envio da alíquota do Simples
+  não muda: só com ISS retido e `LWNFSE_REG_AP_TRIB_SN = 1`.
+- **Número fora do formato recusado em vez de arredondado.** O valor do
+  serviço (`convalor` ou `nfsvalortotal`) e a alíquota do Simples
+  (`nfsaliquota` ou `LWNFSE_ALIQUOTA_SIMPLES`) vão como lidos, sem
+  arredondamento. Zeros além da segunda casa não mudam o valor (`3.5000`
+  vale 3,50); casa significativa além da segunda (`3.4567`, `1500.123`),
+  vírgula (`1500,50`), sinal (`+5`), ponto sem dígito antes ou depois
+  (`.50`, `1500.`), expoente (`1e3`) ou outro texto que não seja número
+  sem sinal com ponto passam a ser recusados antes do envio, com
+  `VALIDACAO_LOCAL` e o campo do contrato. Antes, eram arredondados ou
+  convertidos em silêncio.
+- **Removida a chave opcional `LWNFSE_EXIGIR_TOMADOR_ENDERECO`.** Quem a
+  ligou deixa de ter a recusa local de nota sem tomador identificado com
+  endereço; a exigência, quando valer, vem da API e da Sefin. Num banco
+  que ainda tenha a chave na `apiDetalhe`, ela é ignorada e pode ser
+  apagada. O DDL deixa de criá-la.
+
+### Outras mudanças
+
+- **Releases.** A partir desta versão, cada versão tem Release com o
+  projeto ScriptCase exportado anexado
+  (`lideranota-scriptcase-1.2.0.zip`), *pre-release* enquanto a produção
+  da API estiver abaixo da `api-minima`. Use *Watch → Custom → Releases*
+  para receber aviso.
+- **Documentação.** `docs/estrutura-das-aplicacoes.md` descreve a
+  validação local que fica (formato e combinações estruturais do
+  contrato).
+- **Testes.** Regressão byte a byte contra a saída da versão anterior,
+  com a lista fechada de diferenças acima; um teste por regra retirada e
+  pelo formato que continua recusado; guarda de conteúdo público
+  estendida a termos de processo interno, rótulos de regra interna e
+  e-mails fora do domínio de exemplo.
+
 ## [1.1.0] — pré-lançamento
 
 Exige a API LideraNota `v0.15.0` ou superior (máxima testada: `v0.15.0`).

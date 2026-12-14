@@ -1,9 +1,9 @@
 # Estrutura das aplicações ScriptCase
 
 Projeto de referência do kit de integração LideraNota para emissão de
-NFS-e Nacional. Kit **1.1.0**.
+NFS-e Nacional. Kit **1.2.0**.
 Banco: `banco/lwnfse_core.sql` · Biblioteca: `biblioteca/lwNFSE_core.php`
-(`lwnfse_versao()` = `kit-1.1.0-core`) · Código das aplicações:
+(`lwnfse_versao()` = `kit-1.2.0-core`) · Código das aplicações:
 `aplicacoes/botoes-e-aplicacoes.php`
 
 > Edição **core**: a biblioteca completa menos o envio de nota por

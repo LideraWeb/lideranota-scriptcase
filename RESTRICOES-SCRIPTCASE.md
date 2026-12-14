@@ -1,6 +1,6 @@
 # Restrições do ScriptCase — armadilhas em bibliotecas internas
 
-Kit 1.1.0. Achados reais na construção da `lwNFSE_core.php` deste kit —
+Kit 1.2.0. Achados reais na construção da `lwNFSE_core.php` deste kit —
 uma biblioteca interna de projeto, ~2.500 linhas, usada por formulários,
 grids e aplicações blank. Cada item abaixo custou pelo menos uma versão
 quebrada.
@@ -547,7 +547,7 @@ Para não evitar coisas que funcionam:
 
 ## Avisos do verificador
 
-Resultado do kit 1.1.0 com as colunas do DDL: **0 ERRO e 3 AVISOS**. Cada
+Resultado do kit 1.2.0 com as colunas do DDL: **0 ERRO e 3 AVISOS**. Cada
 aviso restante está justificado abaixo; nenhum foi silenciado no
 verificador.
 

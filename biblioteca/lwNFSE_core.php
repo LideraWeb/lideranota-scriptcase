@@ -2,7 +2,7 @@
 // lwNFSE_core.php — biblioteca interna ScriptCase do kit de integração
 // LideraNota (NFS-e Nacional).
 //
-// Kit 1.1.0. A versão é a mesma em todas as peças do kit e está declarada
+// Kit 1.2.0. A versão é a mesma em todas as peças do kit e está declarada
 // no MANIFESTO.md; lwnfse_versao() devolve kit-<versão>-core.
 //
 // EDIÇÃO "core": a biblioteca completa MENOS o envio de nota por e-mail
@@ -122,7 +122,7 @@ function lwnfse_entrada_registro()
 // de uma alteração continua rodando o snapshot antigo da biblioteca.
 function lwnfse_versao()
 {
-    return 'kit-1.1.0-core';
+    return 'kit-1.2.0-core';
 }
 
 // Id da API na tabela `api` cujos parâmetros ficam em `apiDetalhe`.

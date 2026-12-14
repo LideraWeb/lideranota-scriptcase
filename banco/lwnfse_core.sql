@@ -1,7 +1,7 @@
 -- =====================================================================
 -- lwnfse_core — projeto de referência para emissão de NFS-e Nacional
--- Kit de integração LideraNota 1.1.0 (biblioteca lwNFSE_core.php,
--- lwnfse_versao() = kit-1.1.0-core; edição sem envio de e-mail)
+-- Kit de integração LideraNota 1.2.0 (biblioteca lwNFSE_core.php,
+-- lwnfse_versao() = kit-1.2.0-core; edição sem envio de e-mail)
 --
 -- Estrutura MÍNIMA e funcional: só o necessário para emitir, acompanhar,
 -- cancelar e entregar NFS-e. Serve de base para adaptação.

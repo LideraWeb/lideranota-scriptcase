@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // botoes-e-aplicacoes.php — códigos ScriptCase do kit de integração LideraNota
-// Kit 1.1.0 (biblioteca lwNFSE_core.php, lwnfse_versao() = kit-1.1.0-core)
+// Kit 1.2.0 (biblioteca lwNFSE_core.php, lwnfse_versao() = kit-1.2.0-core)
 // =====================================================================
 //
 // ESTE ARQUIVO NÃO RODA SOZINHO. É um caderno de trechos para copiar e

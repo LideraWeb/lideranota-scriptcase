@@ -1,9 +1,10 @@
 # Kit de integração ScriptCase — LideraNota
 
-> **Pré-lançamento.** A versão **1.1.0** do kit exige a API LideraNota
-> `v0.15.0`, que ainda não está em produção. Enquanto isso, a 1.1.0 é
-> publicada como *pre-release* e **não deve ser usada em produção**. Este
-> aviso sai quando a produção chegar à `v0.15.0`.
+> **Pré-lançamento.** A versão **1.2.0** do kit exige a API LideraNota
+> `v0.15.0`, que ainda não está em produção. Enquanto isso, a Release da
+> 1.2.0 é publicada como *pre-release* e **não deve ser usada em
+> produção**. Quando a produção chegar à `v0.15.0`, a Release passa a
+> estável e este aviso sai.
 
 Kit para emitir, acompanhar, cancelar e entregar NFS-e Nacional pela API
 LideraNota a partir de um sistema feito em ScriptCase. Traz o banco de
@@ -30,8 +31,10 @@ Mudanças de cada versão: [`CHANGELOG.md`](CHANGELOG.md).
 | `tools/` | Verificador das armadilhas, extração das colunas do DDL e dos campos do contrato |
 | `tests/` | Testes do kit (PHP puro) |
 
-O projeto ScriptCase exportado (`.zip`) é anexado a cada
-[Release](../../releases), nunca guardado no repositório.
+A partir da Release `v1.2.0`, o projeto ScriptCase exportado é anexado a
+cada [Release](../../releases), com a versão no nome do arquivo
+(`lideranota-scriptcase-<versão>.zip`), e nunca guardado no repositório.
+As versões anteriores ficaram só como tag, sem Release e sem `.zip`.
 
 ## Requisitos
 
@@ -52,7 +55,7 @@ O projeto ScriptCase exportado (`.zip`) é anexado a cada
 3. Preencha a tabela `empresa` e os parâmetros da `apiDetalhe`, começando
    pelo ambiente `homologacao`. Nunca grave token em arquivo versionado.
 4. Gere as aplicações e confira, em cada uma, que `lwnfse_versao()` devolve
-   `kit-1.1.0-core`.
+   `kit-1.2.0-core`.
 5. Siga a "Ordem de implantação" de `docs/estrutura-das-aplicacoes.md`.
 
 ## Atualização
@@ -81,7 +84,10 @@ enquanto as colunas novas estiverem vazias.
 ## Aviso de versões novas
 
 No GitHub, use *Watch → Custom → Releases* neste repositório para receber
-um aviso a cada versão nova do kit.
+um aviso a cada versão nova do kit. O primeiro aviso é o da Release
+`v1.2.0`, a primeira publicada; o aviso chega também para *pre-release*.
+A passagem de uma Release de *pre-release* a estável aparece na própria
+Release e neste README, sem garantia de aviso novo.
 
 ## Verificador e testes
 

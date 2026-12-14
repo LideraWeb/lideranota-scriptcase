@@ -15,9 +15,13 @@ function versao_pecas()
 }
 
 // Números X.Y.Z sem "v" antes, fora de endereço IP, de número maior e de
-// CPF/CNPJ formatado (seguido de / ou - e dígito).
+// CPF/CNPJ formatado (seguido de / ou - e dígito). O nome do script de
+// banco (banco/migracao-X.Y.Z.sql) é nome de arquivo, não citação de
+// versão: o script fica fora da lista de peças e pode ser o de uma versão
+// anterior quando a versão nova não muda o esquema.
 function versao_citadas($texto)
 {
+    $texto = preg_replace('/\bmigracao-\d+\.\d+\.\d+\.sql\b/', 'migracao-X.sql', $texto);
     preg_match_all('/(?<![\w.])(\d+\.\d+\.\d+)(?![\w.]*\d)(?![\/\-]\d)/', $texto, $m);
     return array_values(array_unique($m[1]));
 }
@@ -80,6 +84,14 @@ function teste_versao_guia_e_migracao_fora_das_pecas()
         confere(!in_array($arquivo, versao_pecas(), true), "$arquivo não é peça");
         confere(is_file(raiz_do_kit() . '/' . $arquivo), "falta $arquivo");
     }
+}
+
+// O nome do script de banco não conta como versão citada; a mesma versão
+// fora do nome do arquivo conta.
+function teste_versao_nome_do_script_de_banco_nao_e_citacao()
+{
+    confere_igual(array(), versao_citadas('use banco/migracao-1.1.0.sql conforme o guia'), 'nome do script');
+    confere_igual(array('1.1.0'), versao_citadas('kit 1.1.0 e banco/migracao-1.1.0.sql'), 'versão fora do nome');
 }
 
 // Mutação: uma peça com versão diferente da do manifesto reprova.
