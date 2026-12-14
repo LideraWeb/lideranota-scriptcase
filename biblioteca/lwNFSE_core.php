@@ -28,7 +28,6 @@
 //
 // Chaves opcionais de $cfg (apiDetalhe). TODAS nascem DESLIGADAS: sem
 // elas, uma instalação existente envia exatamente a mesma requisição.
-//   LWNFSE_EXIGIR_TOMADOR_ENDERECO  exige tomador com endereço em TODA nota
 //   LWNFSE_EXIGIR_NBS               exige codigoNbs de 9 dígitos na nota
 //   LWNFSE_SERVICOS_PERMITIDOS      lista branca de codigoTributacaoNacional
 //   LWNFSE_COLUNA_RETENCAO          coluna de ISS retido (padrão nfsiss_retido)
@@ -650,7 +649,6 @@ function lwnfse_texto_xml($texto, $max = 0, $permitirQuebra = false)
     return $max > 0 ? trim(lwnfse_cortar($texto, $max)) : $texto;
 }
 
-// Dígito verificador de CPF (11) ou CNPJ (14).
 // Normaliza CPF/CNPJ para o formato que a API LideraNota espera: sem pontuação,
 // em MAIÚSCULAS.
 //
@@ -664,55 +662,39 @@ function lwnfse_documento($documento)
     return strtoupper($d);
 }
 
-// Valida o dígito verificador de CPF (11 dígitos) ou CNPJ (14 caracteres,
-// alfanumérico ou não).
-//
-// No CNPJ alfanumérico o valor de cada caractere é o código ASCII menos 48
-// (IN RFB 2229/2024): '0'..'9' valem 0..9 e 'A'..'Z' valem 17..42. Para um
-// CNPJ só com dígitos a conta dá exatamente a mesma coisa de antes, então um
-// algoritmo só atende os dois. Os 2 últimos caracteres são sempre números.
-function lwnfse_documento_valido($documento)
+// Formato do CPF/CNPJ do contrato: 11 dígitos (CPF) ou 14 caracteres com
+// os 2 últimos numéricos (CNPJ, inclusive alfanumérico). Só formato: o
+// dígito verificador fica com a API LideraNota e a Sefin.
+function lwnfse_documento_no_formato($documento)
 {
-    $d = lwnfse_documento($documento);
-    $n = strlen($d);
+    return preg_match('/^([0-9]{11}|[0-9A-Z]{12}[0-9]{2})$/', (string) $documento) === 1;
+}
 
-    if ($n === 11) {
-        if (!ctype_digit($d) || preg_match('/^(\d)\1+$/', $d)) {
-            return false;
-        }
-        for ($t = 9; $t < 11; $t++) {
-            $soma = 0;
-            for ($i = 0; $i < $t; $i++) {
-                $soma += (int) $d[$i] * (($t + 1) - $i);
-            }
-            if ((int) $d[$t] !== ((10 * $soma) % 11) % 10) {
-                return false;
-            }
-        }
-        return true;
+// Número do contrato lido do banco como texto: decimal sem sinal,
+// com ponto, até $maxInteiro dígitos antes do ponto, e EXATAMENTE
+// representável com 2 casas. Casas além da segunda só se forem zeros
+// ("3.5000" de DECIMAL(7,4) vale 3.50; "3.4567" não). Nada é arredondado
+// nem corrigido: fora disso devolve null e a nota é recusada antes do
+// envio. Válido, devolve o texto canônico ("3.50", "1500", "0.00").
+function lwnfse_decimal_exato($valor, $maxInteiro)
+{
+    if (is_int($valor) || is_float($valor)) {
+        $valor = (string) $valor;
     }
-
-    if ($n !== 14) {
-        return false;
+    if (!is_string($valor)) {
+        return null;
     }
-    // Base alfanumérica, DV sempre numérico.
-    if (!preg_match('/^[0-9A-Z]{12}[0-9]{2}$/', $d) || preg_match('/^(.)\1+$/', $d)) {
-        return false;
+    if (preg_match('/^([0-9]+)(?:\.([0-9]+))?$/', trim($valor), $m) !== 1) {
+        return null;
     }
-    // 13 pesos: o 2º DV usa todos; o 1º usa os 12 últimos.
-    $pesos = array(6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2);
-    for ($t = 12; $t < 14; $t++) {
-        $peso = ($t === 12) ? array_slice($pesos, 1) : $pesos;
-        $soma = 0;
-        for ($i = 0; $i < $t; $i++) {
-            $soma += (ord($d[$i]) - 48) * $peso[$i];
-        }
-        $resto = $soma % 11;
-        if ((int) $d[$t] !== (($resto < 2) ? 0 : 11 - $resto)) {
-            return false;
-        }
+    $inteiro = ltrim($m[1], '0');
+    $inteiro = ($inteiro === '') ? '0' : $inteiro;
+    $decimais = isset($m[2]) ? $m[2] : '';
+    if (strlen($inteiro) > (int) $maxInteiro || trim(substr($decimais, 2), '0') !== '') {
+        return null;
     }
-    return true;
+    $decimais = substr($decimais, 0, 2);
+    return ($decimais === '') ? $inteiro : $inteiro . '.' . $decimais;
 }
 
 // =====================================================================
@@ -1045,8 +1027,8 @@ function lwnfse_iss_retido($nota, $cfg)
 // colunas de prefixo $prefixo: pes (tomador) ou itm (intermediário, alias
 // da view). Só normaliza, como o kit sempre fez com o tomador: pontuação do
 // documento, DDI do telefone, Latin-1 no endereço, e-mail e telefone fora
-// do formato descartados. Não valida presença nem dígito verificador: isso
-// é de quem chama, porque as regras do tomador e do intermediário diferem.
+// do formato descartados. Não valida presença nem formato: isso é de quem
+// chama.
 function lwnfse_pessoa_da_nota($nota, $prefixo)
 {
     $p = array(
@@ -1120,20 +1102,24 @@ function lwnfse_montar_nota($nota, $cfg)
     }
 
     // convalor (valor da contribuição, quando a view o expõe) tem precedência;
-    // nfsvalortotal é o reserva.
-    $valorBruto = lwnfse_campo($nota, 'convalor', lwnfse_campo($nota, 'nfsvalortotal', 0));
-    $valor = round((float) $valorBruto, 2);
-    if ($valor < 0.01) {
-        $erros[] = array('campo' => 'valores.valorServico', 'mensagem' => 'Valor do serviço deve ser no mínimo 0,01.');
+    // nfsvalortotal é o reserva. O texto lido vai como número sem
+    // arredondamento: fora do formato do contrato, recusa local. Valor
+    // mínimo fica com a API LideraNota e a Sefin.
+    $valorBruto = lwnfse_campo($nota, 'convalor', lwnfse_campo($nota, 'nfsvalortotal'));
+    $valorTexto = lwnfse_decimal_exato($valorBruto, 15);
+    if ($valorTexto === null) {
+        $erros[] = array('campo' => 'valores.valorServico',
+            'mensagem' => 'Valor do serviço ausente ou fora do formato: número sem sinal, com ponto, até 15 dígitos antes '
+                . 'do ponto e até 2 casas decimais (ex.: 1500.00). O kit não arredonda: corrija na nota.');
     }
 
     $ctn = lwnfse_digitos(lwnfse_campo($nota, 'ctncodigo', ''));
     if (strlen($ctn) !== 6) {
         $erros[] = array('campo' => 'servico.codigoTributacaoNacional', 'mensagem' => 'Código de tributação nacional deve ter 6 dígitos.');
     } else {
-        // Lista branca de serviços, por prestador. Vazia = sem filtro.
-        // Serviço sem classificação IBS/CBS cadastrada é recusado na recepção;
-        // com a lista, o operador vê o motivo antes de gastar o envio.
+        // Lista branca de serviços do próprio integrador, por prestador.
+        // Vazia = sem filtro (padrão). Não é regra da API: serve para o
+        // operador não emitir serviço que o sistema não deve faturar.
         $permitidos = trim((string) lwnfse_cfg($cfg, 'LWNFSE_SERVICOS_PERMITIDOS', ''));
         if ($permitidos !== '') {
             $lista = array();
@@ -1149,10 +1135,18 @@ function lwnfse_montar_nota($nota, $cfg)
             }
         }
     }
-    // Preserva zeros à esquerda ('001').
-    $ctm = str_pad(lwnfse_digitos(lwnfse_campo($nota, 'ctmcodigo', '')), 3, '0', STR_PAD_LEFT);
-    if (strlen($ctm) !== 3 || $ctm === '000') {
-        $erros[] = array('campo' => 'servico.codigoTributacaoMunicipal', 'mensagem' => 'Código de tributação municipal deve ter 3 dígitos e ser diferente de 000.');
+    // Código de tributação municipal: vazio, NULL ou ausente = campo
+    // omitido. Informado, completa zeros à esquerda ('1' vai '001') e vai
+    // como está, inclusive '000'; mais de 3 dígitos é erro de formato.
+    $ctmBruto = trim((string) lwnfse_campo($nota, 'ctmcodigo', ''));
+    $ctm = null;
+    if ($ctmBruto !== '') {
+        $ctmDigitos = lwnfse_digitos($ctmBruto);
+        $ctm = str_pad($ctmDigitos, 3, '0', STR_PAD_LEFT);
+        if ($ctmDigitos === '' || strlen($ctm) !== 3) {
+            $erros[] = array('campo' => 'servico.codigoTributacaoMunicipal',
+                'mensagem' => 'Código de tributação municipal fora do formato: até 3 dígitos (ex.: 001).');
+        }
     }
 
     // Na API LideraNota, servico.descricao é a discriminação livre (o antigo nfsdescricao).
@@ -1161,11 +1155,11 @@ function lwnfse_montar_nota($nota, $cfg)
         $erros[] = array('campo' => 'servico.descricao', 'mensagem' => 'Descrição do serviço é obrigatória.');
     }
 
-    $servico = array(
-        'codigoTributacaoNacional' => $ctn,
-        'codigoTributacaoMunicipal' => $ctm,
-        'descricao' => $descricao,
-    );
+    $servico = array('codigoTributacaoNacional' => $ctn);
+    if ($ctm !== null) {
+        $servico['codigoTributacaoMunicipal'] = $ctm;
+    }
+    $servico['descricao'] = $descricao;
     // nbscodigo é gravado como '1.1806.20.00'; a API quer 9 dígitos.
     $nbs = lwnfse_digitos(lwnfse_campo($nota, 'nbscodigo', ''));
     if (strlen($nbs) === 9) {
@@ -1191,8 +1185,12 @@ function lwnfse_montar_nota($nota, $cfg)
         'idOperacao' => $idOperacao,
         'competencia' => $competencia,
         'servico' => $servico,
-        'valores' => array('valorServico' => $valor, 'issRetido' => $issRetido),
+        'valores' => array(),
     );
+    if ($valorTexto !== null) {
+        $requisicao['valores']['valorServico'] = (float) $valorTexto;
+    }
+    $requisicao['valores']['issRetido'] = $issRetido;
 
     // --- Tomador (existe quando a view traz pesid) ---
     if (lwnfse_campo($nota, 'pesid') !== null && lwnfse_tomador_exterior($nota, $cfg)) {
@@ -1202,42 +1200,20 @@ function lwnfse_montar_nota($nota, $cfg)
         $erros[] = array('campo' => 'tomador',
             'mensagem' => 'Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota.');
     } elseif (lwnfse_campo($nota, 'pesid') !== null) {
-        // Normalização comum ao tomador e ao intermediário; as regras de
-        // presença e de dígito verificador abaixo são só do tomador.
+        // Só formato e estrutura, como no intermediário: documento no
+        // formato do contrato, nome preenchido e endereço tudo ou nada (o
+        // objeto endereco do contrato exige os cinco campos). Dígito
+        // verificador e exigência de endereço por tipo de documento ou por
+        // retenção ficam com a API LideraNota e a Sefin.
         $pessoa = lwnfse_pessoa_da_nota($nota, 'pes');
-        $documento = $pessoa['documento'];
-        $ehCnpj = (strlen($documento) === 14);
-        if (!lwnfse_documento_valido($documento)) {
-            $erros[] = array('campo' => 'tomador.documento', 'mensagem' => 'CPF/CNPJ do tomador ausente ou com dígito verificador inválido.');
+        if (!lwnfse_documento_no_formato($pessoa['documento'])) {
+            $erros[] = array('campo' => 'tomador.documento',
+                'mensagem' => 'CPF/CNPJ do tomador ausente ou fora do formato (11 dígitos, ou 14 caracteres com os 2 últimos numéricos).');
         }
         if ($pessoa['nome'] === '') {
             $erros[] = array('campo' => 'tomador.nome', 'mensagem' => 'Nome do tomador é obrigatório.');
         }
-
-        // Endereço: obrigatório para tomador CNPJ e sempre que houver
-        // retenção; opcional para CPF sem retenção, mas é tudo ou nada.
-        // A API LideraNota recusa na recepção quando falta, sem consumir número de
-        // DPS — a validação aqui só evita a ida e volta.
-        //
-        // LWNFSE_EXIGIR_TOMADOR_ENDERECO estende a exigência a TODO tomador,
-        // inclusive CPF sem retenção. É o caso do prestador cujo indicador de
-        // operação está na lista da regra E0234 com o envio de IBS/CBS ligado.
-        $exigirSempre = lwnfse_cfg_sim($cfg, 'LWNFSE_EXIGIR_TOMADOR_ENDERECO', '0');
-        $exigeEndereco = ($ehCnpj || $issRetido || $exigirSempre);
-        $temEndereco = $pessoa['temEndereco'];
-
-        if ($exigeEndereco && !$temEndereco) {
-            if ($ehCnpj) {
-                $msg = 'Tomador com CNPJ exige endereço; cadastre-o em pessoa.';
-            } elseif ($issRetido) {
-                $msg = 'ISS retido exige o endereço do tomador.';
-            } else {
-                $msg = 'Este prestador exige tomador identificado com endereço nacional completo.';
-            }
-            $erros[] = array('campo' => 'tomador.endereco', 'mensagem' => $msg);
-        }
-
-        if ($temEndereco) {
+        if ($pessoa['temEndereco']) {
             if (strlen($pessoa['cep']) !== 8) {
                 $erros[] = array('campo' => 'tomador.endereco.cep', 'mensagem' => 'CEP deve ter 8 dígitos.');
             }
@@ -1249,53 +1225,35 @@ function lwnfse_montar_nota($nota, $cfg)
             }
         }
         $requisicao['tomador'] = lwnfse_pessoa_objeto($pessoa);
-    } elseif ($issRetido) {
-        $erros[] = array('campo' => 'tomador', 'mensagem' => 'ISS retido exige tomador identificado.');
-    } elseif (lwnfse_cfg_sim($cfg, 'LWNFSE_EXIGIR_TOMADOR_ENDERECO', '0')) {
-        // Nota a consumidor não identificado deixa de ser aceita nos serviços
-        // da regra E0234 com o envio de IBS/CBS ligado.
-        $erros[] = array('campo' => 'tomador',
-            'mensagem' => 'Este prestador exige tomador identificado com endereço nacional completo.');
     }
 
     // --- Alíquota do Simples Nacional ---
     //
     // Só vai quando há retenção E o prestador apura o ISSQN pelo Simples
-    // (regApTribSN = 1, o mesmo regime do cadastro do prestador na
-    // LideraNota ou o enviado na nota). Enviar fora disso recusa a nota,
-    // tanto quanto omitir no caso em que é exigida.
+    // (LWNFSE_REG_AP_TRIB_SN = 1). É montagem, não recusa: fora disso a
+    // alíquota não vai, e sem alíquota informada a nota vai sem ela. Se a
+    // alíquota é exigida, permitida ou de que faixa, decidem a API
+    // LideraNota e a Sefin.
     //
     // É a alíquota EFETIVA do mês, que muda com a faixa de receita: a
-    // API nunca a deduz do cadastro. Sai de nfsaliquota, em percentual
-    // (3.5 = 3,5%).
+    // API nunca a deduz do cadastro. Sai de nfsaliquota (ou, na falta,
+    // LWNFSE_ALIQUOTA_SIMPLES), em percentual (3.5 = 3,5%), sem
+    // arredondamento: fora do formato do contrato, recusa local.
     $regApTribSN = (string) lwnfse_cfg($cfg, 'LWNFSE_REG_AP_TRIB_SN', '');
     if ($issRetido && $regApTribSN === '1') {
         $aliquotaBruta = lwnfse_campo($nota, 'nfsaliquota',
             lwnfse_cfg($cfg, 'LWNFSE_ALIQUOTA_SIMPLES', null));
-        if ($aliquotaBruta === null || $aliquotaBruta === '') {
-            $erros[] = array('campo' => 'valores.aliquotaSimples',
-                'mensagem' => 'Prestador do Simples com ISS retido exige a alíquota efetiva do mês (1,8 a 5) em nfsaliquota.');
-        } else {
-            $aliquota = round((float) $aliquotaBruta, 2);
-            if ($aliquota < 1.8 || $aliquota > 5) {
+        if ($aliquotaBruta !== null && $aliquotaBruta !== '') {
+            $aliquotaTexto = lwnfse_decimal_exato($aliquotaBruta, 1);
+            if ($aliquotaTexto === null) {
                 $erros[] = array('campo' => 'valores.aliquotaSimples',
-                    'mensagem' => 'Alíquota do Simples fora da faixa de 1,8 a 5: ' . $aliquotaBruta
-                        . '. Informe em percentual (3.5 = 3,5%), não em fração.');
+                    'mensagem' => 'Alíquota do Simples fora do formato: ' . $aliquotaBruta . '. Informe em percentual '
+                        . '(3.5 = 3,5%), número sem sinal, com ponto, 1 dígito antes do ponto e até 2 casas decimais. '
+                        . 'O kit não arredonda: corrija na nota.');
             } else {
-                $requisicao['valores']['aliquotaSimples'] = $aliquota;
+                $requisicao['valores']['aliquotaSimples'] = (float) $aliquotaTexto;
             }
         }
-    } elseif ($issRetido && $regApTribSN === '') {
-        // Sem saber o regime não dá para decidir se a alíquota é exigida
-        // ou proibida, e os dois erros recusam a nota.
-        //
-        // '0' = prestador NÃO OPTANTE do Simples. O domínio do cadastro da
-        // API LideraNota (1, 2 e 3) só descreve optante, e para não optante a
-        // aliquotaSimples é recusada — então '0' se comporta como 2 e 3.
-        $erros[] = array('campo' => 'valores.aliquotaSimples',
-            'mensagem' => 'Configure LWNFSE_REG_AP_TRIB_SN para emitir com ISS retido: '
-                . '0 = não optante do Simples, 1 = apura o ISSQN pelo Simples, '
-                . '2 ou 3 = optante que apura fora do Simples.');
     }
 
     $informacoes = lwnfse_texto_latin1(lwnfse_campo($nota, 'nfsinformacoes', ''), 2000);
@@ -1305,7 +1263,7 @@ function lwnfse_montar_nota($nota, $cfg)
 
     // Dados fiscais do prestador na nota. Chaves desligadas = nada muda.
     $fiscais = lwnfse_dados_fiscais_da_nota($nota, $cfg);
-    // Campos da nota por coluna (kit 1.1.0), aplicados por cima do
+    // Campos da nota por coluna, aplicados por cima do
     // resultado acima. Coluna ausente, NULL ou vazia = nada muda.
     $fiscais = lwnfse_colunas_da_nota($nota, $cfg, $fiscais, $issRetido);
     foreach ($fiscais['erros'] as $erroFiscal) {
@@ -1509,7 +1467,7 @@ function lwnfse_dados_fiscais_da_nota($nota, $cfg)
 }
 
 // =====================================================================
-// 6.2 CAMPOS DA NOTA POR COLUNA (kit 1.1.0)
+// 6.2 CAMPOS DA NOTA POR COLUNA
 // =====================================================================
 //
 // Todo campo da nota do contrato pode vir de uma coluna OPCIONAL, de nome
@@ -1546,7 +1504,7 @@ function lwnfse_dados_fiscais_da_nota($nota, $cfg)
 //   json     tipo JSON do campo no corpo (string, number, boolean)
 //   fonte    coluna (da nota), alias (da view), derivacao ou apiDetalhe
 //   colunas  colunas e alias que alimentam o campo (DDL do kit)
-//   coluna   coluna lida para o campo (só nos campos por coluna da 1.1.0)
+//   coluna   coluna lida para o campo (só nos campos por coluna)
 //   leitura  base (como o kit sempre leu), decimal, enum, liga, codigo,
 //            im ou pessoa (intermediário)
 function lwnfse_mapa_campos()
