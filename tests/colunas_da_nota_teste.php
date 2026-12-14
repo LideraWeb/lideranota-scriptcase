@@ -46,7 +46,7 @@ function colunas_so_acrescenta($r, $acrescimo, $rotulo, $cfgExtra = array(), $no
 }
 
 // ---------------------------------------------------------------------
-// Um campo por coluna, com o tipo do contrato (AC1, AC2)
+// Um campo por coluna, com o tipo do contrato
 // ---------------------------------------------------------------------
 
 function teste_colunas_cada_coluna_leva_so_o_seu_campo()
@@ -88,7 +88,7 @@ function teste_colunas_ordem_das_chaves_do_contrato_em_valores()
 }
 
 // ---------------------------------------------------------------------
-// Precedências (AC2)
+// Precedências sobre a apiDetalhe
 // ---------------------------------------------------------------------
 
 function teste_colunas_reg_ap_trib_sn()
@@ -253,7 +253,7 @@ function teste_colunas_coluna_prevalece_so_naquela_nota()
 }
 
 // ---------------------------------------------------------------------
-// Valores como informados (AC4)
+// Valores como informados
 // ---------------------------------------------------------------------
 
 function teste_colunas_valores_como_lidos()
@@ -317,7 +317,7 @@ function teste_colunas_biblioteca_sem_conversao_de_valor()
 }
 
 // ---------------------------------------------------------------------
-// Validação local: lista fechada (AC4)
+// Validação local: lista fechada
 // ---------------------------------------------------------------------
 
 function teste_colunas_fica_combinacoes_do_contrato()
@@ -391,7 +391,7 @@ function teste_colunas_sai_nao_viram_regra_local()
 }
 
 // ---------------------------------------------------------------------
-// Intermediário (AC1, AC4)
+// Intermediário
 // ---------------------------------------------------------------------
 
 function teste_colunas_intermediario()

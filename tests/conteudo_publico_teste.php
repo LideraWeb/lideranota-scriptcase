@@ -307,6 +307,116 @@ function teste_publico_nome_interno_mutacoes()
     }
 }
 
+// Rótulos de processo interno não vão ao repositório público: a palavra
+// que nomeia o item de trabalho interno, em qualquer grafia (com ou sem
+// espaço, com sublinhado, em maiúsculas); rótulo de regra interna (as
+// letras RL seguidas de número, com ou sem separador); rótulo de decisão
+// de arquitetura (AD, sigla ou número e número, separados por hífen) e
+// de item de decisão (D maiúsculo seguido de 1 ou 2 dígitos, isolado); e
+// e-mail fora do domínio de exemplo. O único e-mail real aceito é o
+// contato institucional.
+//
+// Este arquivo também é varrido: as cadeias das mutações abaixo são
+// montadas por partes e nenhuma aparece inteira no texto.
+function publico_rotulo_interno($texto)
+{
+    $padroes = array(
+        '/(?<![A-Za-z])stor(?:y|ies)(?![A-Za-z])/i' => 'palavra que nomeia item de trabalho interno',
+        '/(?<![A-Za-z0-9])RL[-_ ]?\d+/i' => 'rótulo de regra interna',
+        '/(?<![A-Za-z0-9])AD[-_](?:[A-Za-z]+|\d+(?:\.\d+)*)[-_]\d+/i' => 'rótulo de decisão de arquitetura',
+        '/(?<![A-Za-z0-9_.\-])D\d{1,2}x?(?![A-Za-z0-9_])/' => 'rótulo de item de decisão',
+    );
+    foreach ($padroes as $padrao => $motivo) {
+        if (preg_match($padrao, $texto) === 1) {
+            return $motivo;
+        }
+    }
+    preg_match_all('/[A-Za-z0-9._%+\-]+@([A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+)/', $texto, $m, PREG_SET_ORDER);
+    foreach ($m as $email) {
+        $dominio = strtolower($email[1]);
+        if ($dominio === 'example.com' || substr($dominio, -strlen('.example.com')) === '.example.com') {
+            continue;
+        }
+        if (strtolower($email[0]) === 'contato@lideraweb.com.br') {
+            continue;
+        }
+        return 'e-mail fora de example.com: ' . $email[0];
+    }
+    return null;
+}
+
+function teste_publico_sem_rotulos_internos()
+{
+    foreach (publico_arquivos_de_texto() as $arquivo => $texto) {
+        $motivo = publico_rotulo_interno($texto);
+        confere($motivo === null, "$arquivo: $motivo");
+    }
+}
+
+// Mutações: os achados que as guardas anteriores deixavam passar
+// reprovam; identificadores, siglas e endereços de exemplo continuam
+// aceitos. As partes ficam separadas para que este arquivo passe na
+// própria varredura.
+function teste_publico_rotulos_internos_mutacoes()
+{
+    $item = 'Sto' . 'ry';
+    $itens = 'Sto' . 'ries';
+    $regra = 'R' . 'L';
+    $decisao = 'A' . 'D';
+    $d = 'D';
+    $arroba = '@';
+    $reprovam = array(
+        $item . ' 8.8.',
+        'Ver a ' . strtolower($item) . ' 8.8 do projeto.',
+        $item . '8.8',
+        strtoupper($item) . '_8_8',
+        strtolower($item) . ' 8.8',
+        $itens . ' do épico.',
+        'Mesma regra da ' . $regra . '-33.',
+        $regra . '33',
+        $regra . '_33',
+        $regra . ' 33',
+        strtolower($regra) . '-07 retirada',
+        'Conforme a ' . $decisao . '-KIT-01.',
+        $decisao . '-9.3-01',
+        strtolower($decisao) . '-kit-01',
+        'Conforme a ' . $d . '27.',
+        'Decisões ' . $d . '24 a ' . $d . '30.',
+        'Leitura da ' . $d . '2x.',
+        $d . '15.1',
+        'Contato: pessoa.real' . $arroba . 'provedor.com.br',
+        'pessoa' . $arroba . 'lideraweb.com.br',
+        'suporte' . $arroba . 'exemplo.com',
+    );
+    foreach ($reprovam as $texto) {
+        confere(publico_rotulo_interno($texto) !== null, "deveria reprovar: $texto");
+    }
+    // As mesmas mutações dentro dos arquivos reais do kit.
+    $nosArquivos = array(
+        array('CHANGELOG.md', "\n" . $item . " 8.8.\n"),
+        array('docs/migracao.md', "\nConforme a " . $item . "8.8.\n"),
+        array('docs/migracao.md', "\nMesma regra da " . $regra . "33.\n"),
+        array('README.md', "\nConforme a " . $decisao . "-KIT-01.\n"),
+        array('CHANGELOG.md', "\nLeitura da " . $d . "27.\n"),
+        array('CHANGELOG.md', "\nContato: pessoa.real" . $arroba . "provedor.com.br\n"),
+    );
+    foreach ($nosArquivos as $mutacao) {
+        confere(publico_rotulo_interno(ler_do_kit($mutacao[0]) . $mutacao[1]) !== null,
+            'deveria reprovar ' . $mutacao[0] . ' com: ' . trim($mutacao[1]));
+    }
+    $passam = array(
+        'contato@example.com, financeiro@example.com e pessoa@sub.example.com',
+        'contato@lideraweb.com.br',
+        'history, storyboard, URL-33, HTML-5, CURL-7, CURL_7, url33',
+        'ADD-KIT-01, LOAD-1-2, AD-HOC, DD27, ID27, D123, d27, x-D27, v1.D2',
+        'TSDec15V2, TSDec1V2, DECIMAL(7,4), php:8.2-cli',
+        '@$variavel, $a@b, "@" e o operador @ do PHP',
+    );
+    foreach ($passam as $texto) {
+        confere(publico_rotulo_interno($texto) === null, "deveria passar: $texto");
+    }
+}
+
 // O guia de migração, o script de banco e a cópia do contrato entram na
 // varredura de conteúdo público como qualquer arquivo do kit.
 function teste_publico_varredura_inclui_guia_e_migracao()
