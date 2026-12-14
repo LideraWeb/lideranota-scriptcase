@@ -187,6 +187,7 @@ function fixture_casos_validacao_local()
     $cfgSnQuatro['LWNFSE_TOT_TRIB_FORMATO'] = 'pTotTribSN';
     $cfgSnQuatro['LWNFSE_P_TOT_TRIB_SN'] = '1000.00';
     $casos['formato_percentual_quatro_digitos'] = array(array_merge($base, array('nfsid' => '327')), $cfgSnQuatro);
+    $casos['formato_tomador_exterior'] = array(array_merge($base, array('nfsid' => '328', 'pespais' => 'Argentina')), $cfg);
     $casos['formato_endereco_incompleto'] = array(array_merge($base, $semEndereco, $cpf, array('nfsid' => '326',
         'pescep' => '30130-010')), $cfg);
 

@@ -7398,6 +7398,291 @@
             "erros": [],
             "corpo": "{\"idOperacao\":\"LW-NFS-327\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"0\"}},\"tomador\":{\"documento\":\"11222333000181\",\"nome\":\"CLIENTE EXEMPLO LTDA\",\"email\":\"contato@example.com\",\"telefone\":\"3100000000\",\"endereco\":{\"cep\":\"30130010\",\"logradouro\":\"Av. Teste\",\"numero\":\"500\",\"bairro\":\"Savassi\",\"codigoMunicipio\":\"3106200\"}},\"emitente\":{\"regApTribSN\":2,\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"},\"ibsCbs\":{\"enviar\":true}}"
         },
+        "formato_tomador_exterior|sem_chaves": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|chaves_desligadas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|reg_ap_trib_sn_1": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"emitente\":{\"regApTribSN\":1}}"
+        },
+        "formato_tomador_exterior|reg_ap_trib_sn_2": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"emitente\":{\"regApTribSN\":2}}"
+        },
+        "formato_tomador_exterior|reg_ap_trib_sn_3": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"emitente\":{\"regApTribSN\":3}}"
+        },
+        "formato_tomador_exterior|reg_ap_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                },
+                {
+                    "campo": "emitente.regApTribSN",
+                    "mensagem": "LWNFSE_ENVIAR_REG_AP_TRIB_SN ligada exige LWNFSE_REG_AP_TRIB_SN 1, 2 ou 3."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|im_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "formato_tomador_exterior|im_sim_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"emitente\":{\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"}}"
+        },
+        "formato_tomador_exterior|im_nao_com_im": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"emitente\":{\"enviarInscricaoMunicipal\":false}}"
+        },
+        "formato_tomador_exterior|im_sem_envio": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|im_invalida": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                },
+                {
+                    "campo": "emitente.inscricaoMunicipal",
+                    "mensagem": "LWNFSE_INSCRICAO_MUNICIPAL deve ter de 1 a 15 caracteres válidos."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"emitente\":{\"enviarInscricaoMunicipal\":true}}"
+        },
+        "formato_tomador_exterior|im_envio_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                },
+                {
+                    "campo": "emitente.enviarInscricaoMunicipal",
+                    "mensagem": "LWNFSE_ENVIAR_IM aceita vazio (desligada), sim ou nao."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|ibscbs_sim": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"ibsCbs\":{\"enviar\":true}}"
+        },
+        "formato_tomador_exterior|ibscbs_nao": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false},\"ibsCbs\":{\"enviar\":false}}"
+        },
+        "formato_tomador_exterior|ibscbs_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                },
+                {
+                    "campo": "ibsCbs.enviar",
+                    "mensagem": "LWNFSE_IBSCBS_ENVIAR aceita vazio (desligada), sim ou nao."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|p_tot_trib_sn": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"6.5\"}}}"
+        },
+        "formato_tomador_exterior|p_tot_trib_sn_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTribSN",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_SN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 6.00)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|p_tot_trib": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTrib\":{\"pTotTribFed\":\"13.45\",\"pTotTribEst\":\"0\",\"pTotTribMun\":\"100.00\"}}}}"
+        },
+        "formato_tomador_exterior|p_tot_trib_incompleto": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                },
+                {
+                    "campo": "valores.totTrib.pTotTrib.pTotTribMun",
+                    "mensagem": "LWNFSE_P_TOT_TRIB_MUN deve ser percentual de 0 a 100 com até 2 casas e ponto (ex.: 13.45)."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|v_tot_trib": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"vTotTrib\":{\"vTotTribFed\":\"12.34\",\"vTotTribEst\":\"0\",\"vTotTribMun\":\"45.60\"}}}}"
+        },
+        "formato_tomador_exterior|v_tot_trib_colunas_invalidas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                },
+                {
+                    "campo": "valores.totTrib.vTotTrib",
+                    "mensagem": "LWNFSE_COLUNAS_V_TOT_TRIB deve ter três colunas da nota: federal,estadual,municipal."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|tot_trib_formato_invalido": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                },
+                {
+                    "campo": "valores.totTrib",
+                    "mensagem": "LWNFSE_TOT_TRIB_FORMATO aceita vazio ou 0 (desligada), pTotTribSN, pTotTrib ou vTotTrib."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false}}"
+        },
+        "formato_tomador_exterior|todas_ligadas": {
+            "ok": false,
+            "idOperacao": "LW-NFS-328",
+            "erros": [
+                {
+                    "campo": "tomador",
+                    "mensagem": "Tomador do exterior: emitir esta nota pelo portal do Emissor Nacional, não pela API LideraNota."
+                }
+            ],
+            "corpo": "{\"idOperacao\":\"LW-NFS-328\",\"competencia\":\"2026-11-30\",\"servico\":{\"codigoTributacaoNacional\":\"010501\",\"codigoTributacaoMunicipal\":\"001\",\"descricao\":\"Desenvolvimento e licenciamento de software sob encomenda\",\"codigoNbs\":\"115011000\",\"codigoMunicipioPrestacao\":\"3106200\"},\"valores\":{\"valorServico\":1500,\"issRetido\":false,\"totTrib\":{\"pTotTribSN\":\"0\"}},\"emitente\":{\"regApTribSN\":2,\"enviarInscricaoMunicipal\":true,\"inscricaoMunicipal\":\"0012345\"},\"ibsCbs\":{\"enviar\":true}}"
+        },
         "formato_endereco_incompleto|sem_chaves": {
             "ok": false,
             "idOperacao": "LW-NFS-326",

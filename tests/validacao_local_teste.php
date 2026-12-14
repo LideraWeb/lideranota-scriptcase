@@ -187,6 +187,38 @@ function teste_validacao_formato_continua_recusado()
     }
 }
 
+// Tomador do exterior continua recusado: o contrato só aceita tomador
+// nacional (documento e endereço nacionais).
+function teste_validacao_tomador_do_exterior_continua_recusado()
+{
+    foreach (array('Argentina', 'Portugal') as $pais) {
+        validacao_recusa_em(validacao_montar(array('pespais' => $pais)), 'tomador', "tomador de $pais");
+    }
+    foreach (array('Brasil', 'BR', 'brazil', '', null) as $pais) {
+        validacao_aceita(validacao_montar(array('pespais' => $pais)), 'tomador nacional ' . var_export($pais, true));
+    }
+}
+
+// Lista branca de serviços do próprio integrador (LWNFSE_SERVICOS_PERMITIDOS)
+// continua: ligada, o código fora dela é recusado antes do envio; vazia,
+// não filtra.
+function teste_validacao_lista_de_servicos_permitidos_continua()
+{
+    foreach (array('070201', '070201,140101', ' 07.02.01 , 14.01.01 ') as $lista) {
+        validacao_recusa_em(validacao_montar(array(), array('LWNFSE_SERVICOS_PERMITIDOS' => $lista)),
+            'servico.codigoTributacaoNacional', "serviço 010501 fora da lista '$lista'");
+    }
+    foreach (array('010501', '070201,010501', ' 01.05.01 , 07.02.01 ') as $lista) {
+        $r = validacao_montar(array(), array('LWNFSE_SERVICOS_PERMITIDOS' => $lista));
+        validacao_aceita($r, "serviço 010501 na lista '$lista'");
+        confere_igual('010501', $r['nota']['servico']['codigoTributacaoNacional'], "lista '$lista': código como informado");
+    }
+    foreach (array('', '   ', ',') as $lista) {
+        validacao_aceita(validacao_montar(array(), array('LWNFSE_SERVICOS_PERMITIDOS' => $lista)), "lista '$lista' sem filtro");
+    }
+    validacao_aceita(validacao_montar(array()), 'chave ausente sem filtro');
+}
+
 // ---------------------------------------------------------------------
 // Números sem arredondamento
 // ---------------------------------------------------------------------
