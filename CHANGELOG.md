@@ -83,6 +83,14 @@ disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
   contrato).
 - **Guia de migração.** `docs/migracao.md` passa a levar à 1.2.0,
   inclusive a partir da versão anterior do kit, sem script de banco novo.
+- **Conferências do banco no phpMyAdmin.** As conferências 10.1, 10.3 e
+  10.5 de `banco/lwnfse_core.sql` e as da seção 6 de
+  `banco/migracao-1.1.0.sql` deixam de usar `DATABASE()` e mostram o banco
+  na coluna `banco`, uma linha por banco que tenha a `notafiscal_vw`. No
+  phpMyAdmin, a consulta que cita `information_schema` no `FROM` roda
+  nesse contexto: as contagens davam 0 com o banco correto e, no DDL, a
+  conferência 10.2 seguinte falhava sem achar a view. Tabelas, colunas,
+  view e chaves não mudam.
 - **Testes.** Regressão byte a byte contra a saída da versão anterior,
   com a lista fechada de diferenças acima; um teste por regra retirada e
   pelo formato que continua recusado; guarda de conteúdo público

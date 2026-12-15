@@ -79,6 +79,36 @@ function teste_estrutura_ddl_colunas_novas_e_alias()
     confere(strpos($ddl, 'Tem de devolver 32.') !== false, 'conferência 10.3 continua com 32');
 }
 
+// As conferências que leem information_schema não podem depender do banco
+// selecionado: no phpMyAdmin, a consulta que cita information_schema no FROM
+// principal roda nesse contexto, DATABASE() devolve information_schema e a
+// contagem dá 0. Cada uma lê information_schema por subconsulta no FROM e
+// mostra o banco numa coluna.
+function teste_estrutura_conferencias_sem_banco_selecionado()
+{
+    $secoes = array(
+        'banco/lwnfse_core.sql' => '-- 10. CONFERÊNCIAS',
+        'banco/migracao-1.1.0.sql' => '-- 6. CONFERÊNCIAS',
+    );
+    foreach ($secoes as $arquivo => $titulo) {
+        $sql = ler_do_kit($arquivo);
+        $inicio = strpos($sql, $titulo);
+        confere($inicio !== false, "$arquivo sem a seção de conferências");
+        $secao = preg_replace('/^\s*--.*$/m', '', substr($sql, $inicio));
+        confere(stripos($secao, 'DATABASE()') === false, "$arquivo: conferência com DATABASE()");
+        $lendo = 0;
+        foreach (explode(';', $secao) as $consulta) {
+            if (stripos($consulta, 'information_schema') === false) {
+                continue;
+            }
+            $lendo++;
+            confere(preg_match('/^\s*SELECT\s+banco,[^()]*\bFROM\s*\(\s*SELECT\s+TABLE_SCHEMA\s+AS\s+banco\b/i', $consulta) === 1,
+                "$arquivo: information_schema fora de subconsulta no FROM ou sem a coluna banco:\n" . trim($consulta));
+        }
+        confere_igual($arquivo === 'banco/lwnfse_core.sql' ? 3 : 2, $lendo, "$arquivo: conferências que leem information_schema");
+    }
+}
+
 function teste_estrutura_documento_cita_cada_coluna_nova()
 {
     $doc = ler_do_kit('docs/estrutura-das-aplicacoes.md');

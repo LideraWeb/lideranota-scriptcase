@@ -490,28 +490,45 @@ SELECT 1, p.`pesid`, s.`srvid`, '2026-11-30', s.`srvvalor`,
 -- =====================================================================
 -- 10. CONFERÊNCIAS
 -- =====================================================================
+--
+-- As consultas a information_schema (10.1, 10.3 e 10.5) não dependem do
+-- banco selecionado: mostram o banco na coluna `banco`, uma linha por
+-- banco que tenha a notafiscal_vw. Confira a linha do banco do sistema.
+-- Elas leem information_schema por uma subconsulta no FROM, sem
+-- DATABASE(): o phpMyAdmin executa no contexto information_schema a
+-- consulta que cita essas tabelas no FROM principal, e aí DATABASE()
+-- devolveria information_schema, as contagens dariam 0 e as consultas
+-- seguintes não achariam a view. Assim o resultado é o mesmo no cliente
+-- mysql e no phpMyAdmin.
 
 -- 10.1 notafiscal tem de ser gravável; a view é só leitura.
-SELECT 'notafiscal_vw' AS objeto, IS_UPDATABLE AS gravavel
-  FROM information_schema.VIEWS
- WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'notafiscal_vw';
+SELECT banco, objeto, gravavel
+  FROM (SELECT TABLE_SCHEMA AS banco, TABLE_NAME AS objeto,
+               IS_UPDATABLE AS gravavel
+          FROM information_schema.VIEWS
+         WHERE TABLE_NAME = 'notafiscal_vw') AS conferencia
+ ORDER BY banco;
 
 -- 10.2 Uma linha por nota: as duas contagens têm de bater.
 SELECT COUNT(*) AS linhas, COUNT(DISTINCT nfsid) AS notas FROM `notafiscal_vw`;
 
 -- 10.3 Todas as colunas do contrato de leitura existem na view?
---      Tem de devolver 32.
-SELECT COUNT(*) AS colunas_do_contrato
-  FROM information_schema.COLUMNS
- WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'notafiscal_vw'
-   AND COLUMN_NAME IN (
+--      Tem de devolver 32. Sem linha do seu banco, a view não existe
+--      nele ou não tem nenhuma dessas colunas.
+SELECT banco, colunas_do_contrato
+  FROM (SELECT TABLE_SCHEMA AS banco, COUNT(*) AS colunas_do_contrato
+          FROM information_schema.COLUMNS
+         WHERE TABLE_NAME = 'notafiscal_vw'
+           AND COLUMN_NAME IN (
      'nfsid','nfscompetencia','nfsvalortotal','nfsdescricao','nfscodmunicipio',
      'nfsaliquota','nfsinformacoes','nfsiss_retido','nfsstatus','nfslwstatus',
      'nfslwnotaid','nfslwloteid','nfsidoperacao','nfsnumero','nfsdatahoraevento',
      'nfsapijson','nfspdf','nfsxml',
      'pesid','pesnome','pescpfcnpj','pesemail','pestelefone','pespais',
      'peslogradouro','pesnumero','pescomplemento','pesbairro','pescep',
-     'pescodigomunicipio','ctncodigo','ctmcodigo');
+     'pescodigomunicipio','ctncodigo','ctmcodigo')
+         GROUP BY TABLE_SCHEMA) AS conferencia
+ ORDER BY banco;
 
 -- 10.4 Notas prontas para emitir.
 SELECT nfsid, nfsstatus, nfscompetencia, nfsvalortotal, pesnome
@@ -523,10 +540,12 @@ SELECT nfsid, nfsstatus, nfscompetencia, nfsvalortotal, pesnome
 --      a consulta só lista. A view deste DDL expõe as 41 (30 da nota e os
 --      11 alias do intermediário); a de um sistema existente expõe as que
 --      ele quiser usar. Coluna fora da lista = campo enviado como sempre.
-SELECT COLUMN_NAME AS coluna_opcional
-  FROM information_schema.COLUMNS
- WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'notafiscal_vw'
-   AND COLUMN_NAME IN (
+SELECT banco, coluna_opcional
+  FROM (SELECT TABLE_SCHEMA AS banco, COLUMN_NAME AS coluna_opcional,
+               ORDINAL_POSITION AS posicao
+          FROM information_schema.COLUMNS
+         WHERE TABLE_NAME = 'notafiscal_vw'
+           AND COLUMN_NAME IN (
      'nfsregaptribsn','nfsenviarim','nfsemitim','nfsibscbsenviar',
      'nfsibscbscindop','nfsibscbscst','nfsibscbscclasstrib',
      'nfstottribformato','nfsptottribsn','nfsptottribfed','nfsptottribest',
@@ -537,5 +556,5 @@ SELECT COLUMN_NAME AS coluna_opcional
      'nfsvretcp','nfsvretirrf','nfsvretcsll',
      'itmid','itmnome','itmcpfcnpj','itmemail','itmtelefone','itmcep',
      'itmlogradouro','itmnumero','itmcomplemento','itmbairro',
-     'itmcodigomunicipio')
- ORDER BY ORDINAL_POSITION;
+     'itmcodigomunicipio')) AS conferencia
+ ORDER BY banco, posicao;

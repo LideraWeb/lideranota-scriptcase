@@ -345,28 +345,37 @@ INSERT IGNORE INTO `apiDetalhe` (`apd_apiid`, `apdparametro`, `apdvalor`, `apdob
 -- =====================================================================
 -- 6. CONFERÊNCIAS (as mesmas 10.2, 10.3 e 10.5 de banco/lwnfse_core.sql)
 -- =====================================================================
+--
+-- As duas últimas mostram o banco na coluna `banco`, uma linha por banco
+-- que tenha a notafiscal_vw: confira a linha do banco do sistema. Sem
+-- DATABASE(), dão o mesmo resultado no cliente mysql e no phpMyAdmin
+-- (ver a seção 10 de banco/lwnfse_core.sql).
 
 -- Uma linha por nota: as duas contagens têm de bater.
 SELECT COUNT(*) AS linhas, COUNT(DISTINCT nfsid) AS notas FROM `notafiscal_vw`;
 
 -- Colunas obrigatórias do contrato de leitura: tem de devolver 32.
-SELECT COUNT(*) AS colunas_do_contrato
-  FROM information_schema.COLUMNS
- WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'notafiscal_vw'
-   AND COLUMN_NAME IN (
+SELECT banco, colunas_do_contrato
+  FROM (SELECT TABLE_SCHEMA AS banco, COUNT(*) AS colunas_do_contrato
+          FROM information_schema.COLUMNS
+         WHERE TABLE_NAME = 'notafiscal_vw'
+           AND COLUMN_NAME IN (
      'nfsid','nfscompetencia','nfsvalortotal','nfsdescricao','nfscodmunicipio',
      'nfsaliquota','nfsinformacoes','nfsiss_retido','nfsstatus','nfslwstatus',
      'nfslwnotaid','nfslwloteid','nfsidoperacao','nfsnumero','nfsdatahoraevento',
      'nfsapijson','nfspdf','nfsxml',
      'pesid','pesnome','pescpfcnpj','pesemail','pestelefone','pespais',
      'peslogradouro','pesnumero','pescomplemento','pesbairro','pescep',
-     'pescodigomunicipio','ctncodigo','ctmcodigo');
+     'pescodigomunicipio','ctncodigo','ctmcodigo')
+         GROUP BY TABLE_SCHEMA) AS conferencia
+ ORDER BY banco;
 
 -- Colunas opcionais expostas pela view: com a view acima, 41.
-SELECT COUNT(*) AS colunas_opcionais
-  FROM information_schema.COLUMNS
- WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'notafiscal_vw'
-   AND COLUMN_NAME IN (
+SELECT banco, colunas_opcionais
+  FROM (SELECT TABLE_SCHEMA AS banco, COUNT(*) AS colunas_opcionais
+          FROM information_schema.COLUMNS
+         WHERE TABLE_NAME = 'notafiscal_vw'
+           AND COLUMN_NAME IN (
      'nfsregaptribsn','nfsenviarim','nfsemitim','nfsibscbsenviar',
      'nfsibscbscindop','nfsibscbscst','nfsibscbscclasstrib',
      'nfstottribformato','nfsptottribsn','nfsptottribfed','nfsptottribest',
@@ -377,4 +386,6 @@ SELECT COUNT(*) AS colunas_opcionais
      'nfsvretcp','nfsvretirrf','nfsvretcsll',
      'itmid','itmnome','itmcpfcnpj','itmemail','itmtelefone','itmcep',
      'itmlogradouro','itmnumero','itmcomplemento','itmbairro',
-     'itmcodigomunicipio');
+     'itmcodigomunicipio')
+         GROUP BY TABLE_SCHEMA) AS conferencia
+ ORDER BY banco;

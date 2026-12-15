@@ -48,7 +48,10 @@ As versões anteriores ficaram só como tag, sem Release e sem `.zip`.
 
 1. Crie o banco com `banco/lwnfse_core.sql`. Num sistema que já existe,
    veja a seção "Como a biblioteca enxerga este banco" no início do
-   arquivo: basta expor as views de leitura e escrita.
+   arquivo: basta expor as views de leitura e escrita. No fim, o DDL roda
+   as conferências da seção 10; as que leem a estrutura do banco mostram
+   o banco na coluna `banco` (confira a linha do seu banco) e dão o mesmo
+   resultado no cliente `mysql` e no phpMyAdmin.
 2. Importe o projeto ScriptCase (o `.zip` da Release) e anexe
    `biblioteca/lwNFSE_core.php` em *Programação > Bibliotecas >
    Bibliotecas do projeto*.

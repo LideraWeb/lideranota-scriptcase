@@ -73,7 +73,8 @@ criado pelo DDL do kit (ou pela versão anterior dele). Ele pode rodar mais de u
 vez: só cria o que falta, recria a view e não sobrescreve nenhum valor da
 `apiDetalhe`.
 
-Rode-o no banco do sistema pelo cliente MySQL que você já usa. No fim, ele
+Rode-o no banco do sistema pelo cliente MySQL que você já usa (o cliente
+`mysql` ou o phpMyAdmin, com o banco do sistema selecionado). No fim, ele
 mostra as três conferências do item 2.5.
 
 ### 2.1 Colunas novas em `notafiscal`
@@ -164,6 +165,18 @@ As mesmas do DDL do kit:
 | 10.2 — linhas e notas da view | as duas contagens iguais (uma linha por nota) |
 | 10.3 — colunas obrigatórias do contrato de leitura | 32 |
 | 10.5 — colunas opcionais que a view expõe | 41 com a view do kit; numa view própria, as que você expôs |
+
+As conferências 10.3 e 10.5 mostram o banco na coluna `banco`, uma linha
+por banco que tenha a `notafiscal_vw`: confira a linha do banco do
+sistema. Elas não usam `DATABASE()` e dão o mesmo resultado no cliente
+`mysql` e no phpMyAdmin.
+
+Se você copiou as conferências de uma versão anterior do kit e as roda no
+phpMyAdmin, elas podem dar 0 com a migração correta: o phpMyAdmin roda no
+contexto `information_schema` a consulta que cita essa base no `FROM`, e
+`DATABASE()` passa a devolver `information_schema`. Use as consultas desta
+versão. Para conferir com uma consulta própria, troque `DATABASE()` pelo
+nome do banco entre aspas (`TABLE_SCHEMA = 'nome_do_seu_banco'`).
 
 ---
 
