@@ -42,6 +42,9 @@ versão da API acima dela não significa incompatibilidade: significa que o
 kit ainda não foi conferido nela. A vigilância do contrato abre uma issue
 quando isso acontece.
 
+Exceção: a `v0.16.0`, máxima testada da 1.2.0, foi conferida pelo contrato
+e pelos testes do kit, sem ensaio de ponta a ponta.
+
 Com a API abaixo de `v0.16.0`, notas que o kit deixou de recusar
 localmente são recusadas pela API na hora, com a mensagem dela; a partir
 dela, seguem para a Sefin e a autorização ou a rejeição chega pela
