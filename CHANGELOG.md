@@ -3,7 +3,7 @@
 Todas as mudanças relevantes do kit ficam registradas aqui, da mais nova
 para a mais antiga. Cada entrada diz a versão da API que motivou a mudança.
 
-## [1.2.0] — pré-lançamento
+## [1.2.0]
 
 Exige a API LideraNota `v0.15.0` ou superior (máxima testada: `v0.16.0`).
 Versão minor: nenhuma coluna, chave nova ou mudança de esquema. O kit
@@ -73,7 +73,8 @@ disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
 - **Releases.** A partir desta versão, cada versão tem Release com o
   projeto ScriptCase exportado anexado
   (`lideranota-scriptcase-1.2.0.zip`), *pre-release* enquanto a produção
-  da API estiver abaixo da `api-minima`. Use *Watch → Custom → Releases*
+  da API estiver abaixo da `api-minima`. A 1.2.0 sai como estável: a
+  produção já atende à `api-minima`. Use *Watch → Custom → Releases*
   para receber aviso.
 - **Mantidas:** a recusa de tomador do exterior (o contrato só aceita
   tomador nacional) e a lista branca `LWNFSE_SERVICOS_PERMITIDOS`, filtro
@@ -81,6 +82,14 @@ disso, arredondava em silêncio o valor do serviço e a alíquota do Simples.
 - **Documentação.** `docs/estrutura-das-aplicacoes.md` descreve a
   validação local que fica (formato e combinações estruturais do
   contrato).
+- **Funções auxiliares documentadas.** O README, a estrutura das
+  aplicações e o guia de migração dizem que a biblioteca e os botões
+  dependem de `exibirMsgConfirmacao`, `lw_lookup` e `lw_select`, que o
+  projeto do `.zip` traz e a biblioteca não define.
+- **Lookup do intermediário.** O item 7.4 de
+  `aplicacoes/botoes-e-aplicacoes.php` deixa de dizer que o lookup é igual
+  ao do tomador: só o do intermediário filtra `pesativo = 1`. Só o
+  comentário muda.
 - **Guia de migração.** `docs/migracao.md` passa a levar à 1.2.0,
   inclusive a partir da versão anterior do kit, sem script de banco novo.
 - **Conferências do banco no phpMyAdmin.** As conferências 10.1, 10.3 e

@@ -977,8 +977,9 @@ lwb_responder(200, 'ok');
 //     salve uma nota com todos os campos novos em branco e confira no
 //     banco que eles ficaram NULL (docs/migracao.md, seção 8).
 //
-// 7.4 Intermediário: campo nfs_itmpesid com lookup de pessoa, igual ao
-//     do tomador (nfs_pesid). SQL do lookup:
+// 7.4 Intermediário: campo nfs_itmpesid com lookup de pessoa. Diferente
+//     do lookup do tomador (nfs_pesid), só este filtra pesativo. SQL do
+//     lookup:
 //
 //         SELECT pesid, pesnome FROM pessoa WHERE pesativo = 1 ORDER BY pesnome
 //

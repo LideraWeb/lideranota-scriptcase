@@ -65,5 +65,6 @@ O kit segue versionamento semântico próprio, independente da versão da API:
 A partir da 1.2.0, cada versão, inclusive patch, é publicada como Release
 do repositório, com o projeto ScriptCase exportado anexado
 (`lideranota-scriptcase-<versão>.zip`). A Release é *pre-release*
-enquanto a produção da API estiver abaixo da `api-minima`. As versões
-1.0.0 e 1.1.0 ficaram só como tag, sem Release.
+enquanto a produção da API estiver abaixo da `api-minima`. A 1.2.0 é
+estável: a produção já atende à `api-minima` dela. As versões 1.0.0 e
+1.1.0 ficaram só como tag, sem Release.

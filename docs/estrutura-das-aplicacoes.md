@@ -474,10 +474,30 @@ Para atualizar um banco, use `banco/migracao-1.1.0.sql` e o guia
 
 ---
 
+## Funções auxiliares do projeto
+
+A biblioteca e o código das aplicações chamam funções que
+`biblioteca/lwNFSE_core.php` **não define**. O projeto do `.zip` da
+Release já as traz, numa biblioteca auxiliar (`lwFuncoesEspeciais.php`).
+Quem anexa só a `lwNFSE_core.php` a um projeto próprio precisa ter as três
+no projeto, ao alcance de cada aplicação que usa a biblioteca ou os
+trechos; sem elas, a chamada para com `Call to undefined function`.
+
+| Função | Quem chama | O que faz |
+|---|---|---|
+| `exibirMsgConfirmacao($msg, $tempoMS = 0)` | Botões do `notafiscalForm` (blocos 1 a 3) e da `notafiscalGrid` | Mostra a mensagem ao operador. Com `$tempoMS` maior que 0 (os trechos usam `4000`), a tela volta sozinha depois desse tempo; com 0 ou sem o argumento, espera o operador. Não escapa HTML: o texto que vem da API tem de passar antes por `htmlspecialchars`, como nos blocos 1 a 3 |
+| `lw_lookup($sql)` | A biblioteca, em toda leitura do banco (`lwnfse_db_consultar`), e os blocos 4 a 6 | Executa o `SELECT` na conexão da aplicação e devolve uma lista de linhas a partir do índice 0, cada uma um array **associativo** pelo nome da coluna (`$linha[0]['nfsid']`). Sem linhas, devolve array vazio |
+| `lw_select($pdo)` | Só a `lw_lookup` do projeto do `.zip`; a biblioteca e os trechos não a chamam direto | Percorre o resultado da consulta e monta a lista de linhas associativas que a `lw_lookup` devolve |
+
+Uma próxima versão do kit deve passar a fornecer essas funções; até lá,
+elas são do projeto.
+
+---
+
 ## Ordem de implantação
 
 1. Rodar `banco/lwnfse_core.sql` (num banco novo; num banco existente, veja "Atualização" no README)
-2. Importar o projeto no ScriptCase (o `.zip` da Release) e anexar `biblioteca/lwNFSE_core.php` como biblioteca do projeto
+2. Importar o projeto no ScriptCase (o `.zip` da Release) e anexar `biblioteca/lwNFSE_core.php` como biblioteca do projeto; num projeto próprio, confira antes as "Funções auxiliares do projeto"
 3. Preencher `empresa` e os parâmetros em `apiDetalhe` — comece em `homologacao`
 4. Gerar a `lwnfse_webhook_blank` e publicá-la; a URL e o token do webhook são combinados com o suporte LideraNota na contratação
 5. Cadastrar um cliente e um serviço, gerar uma nota e emitir

@@ -38,9 +38,8 @@ colunas novas estiverem vazias, cada nota sai exatamente como antes.**
    Se aparecerem valores diferentes em aplicações diferentes, alguma
    aplicação não foi regenerada da última vez: anote quais.
 4. **Confira a API.** A 1.2.0 exige a API LideraNota `v0.15.0` ou
-   superior, a mesma da 1.0.0 e da 1.1.0. O ambiente de homologação já
-   está nela; a produção, enquanto este kit estiver em *pre-release*,
-   ainda não (README).
+   superior, a mesma da 1.0.0 e da 1.1.0. Os ambientes de homologação e
+   de produção já atendem a essa exigência.
 5. **Confira números com mais de duas casas** (qualquer origem). A 1.2.0
    recusa antes do envio a alíquota do Simples com casa significativa
    além da segunda, que a versão anterior arredondava em silêncio
@@ -188,7 +187,12 @@ nome do banco entre aspas (`TABLE_SCHEMA = 'nome_do_seu_banco'`).
 2. **Origem A:** se o seu projeto tinha a biblioteca com outro nome de
    arquivo, ou duas cópias dela, deixe só uma, anexada a todas as
    aplicações que a usam.
-3. A conferência de `lwnfse_versao()` (`kit-1.2.0-core`) só vale depois de
+3. **Confira as funções auxiliares.** A biblioteca não define
+   `exibirMsgConfirmacao`, `lw_lookup` e `lw_select`: elas têm de existir
+   no seu projeto. O projeto do `.zip` da Release as traz. O que cada uma
+   faz está em `docs/estrutura-das-aplicacoes.md`, "Funções auxiliares do
+   projeto".
+4. A conferência de `lwnfse_versao()` (`kit-1.2.0-core`) só vale depois de
    regenerar as aplicações (seção 7).
 
 ---
@@ -288,8 +292,9 @@ os campos. Em resumo:
    grupo (emitente, total dos tributos, ISSQN, PIS/COFINS e retenções,
    IBS/CBS). Nenhum é obrigatório. Formatos e valores aceitos:
    `docs/estrutura-das-aplicacoes.md`, seção 8.1.
-3. Intermediário: campo `nfs_itmpesid` com lookup de pessoa, como o do
-   tomador, com opção em branco.
+3. Intermediário: campo `nfs_itmpesid` com lookup de pessoa, com opção em
+   branco. Diferente do lookup do tomador, ele filtra `pesativo = 1` (SQL
+   no item 7.4 do BLOCO 7).
 4. **Campo vazio tem de gravar `NULL`.** Salve uma nota com todos os campos
    novos em branco e confira no banco que eles ficaram `NULL`, não `0` nem
    `0.00`. Isso importa em dois campos: `nfsregaptribsn = 0` desliga na

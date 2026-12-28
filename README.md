@@ -1,10 +1,7 @@
 # Kit de integração ScriptCase — LideraNota
 
-> **Pré-lançamento.** A versão **1.2.0** do kit exige a API LideraNota
-> `v0.15.0`, que ainda não está em produção. Enquanto isso, a Release da
-> 1.2.0 é publicada como *pre-release* e **não deve ser usada em
-> produção**. Quando a produção chegar à `v0.15.0`, a Release passa a
-> estável e este aviso sai.
+> **Versão estável.** A versão **1.2.0** do kit exige a API LideraNota
+> `v0.15.0` ou superior, e a produção da API já atende a essa exigência.
 
 Kit para emitir, acompanhar, cancelar e entregar NFS-e Nacional pela API
 LideraNota a partir de um sistema feito em ScriptCase. Traz o banco de
@@ -43,6 +40,11 @@ As versões anteriores ficaram só como tag, sem Release e sem `.zip`.
 - Extensões PHP `curl` e `json`.
 - MySQL 5.7+ ou MariaDB 10.3+.
 - Acesso à API LideraNota `v0.15.0` ou superior, com o token do seu ambiente.
+- Três funções auxiliares no projeto ScriptCase: `exibirMsgConfirmacao`,
+  `lw_lookup` e `lw_select`. O projeto do `.zip` já as traz; a biblioteca
+  `lwNFSE_core.php` **não as define**. Quem anexa só a biblioteca a um
+  projeto próprio precisa tê-las nele: veja "Funções auxiliares do
+  projeto" em [`docs/estrutura-das-aplicacoes.md`](docs/estrutura-das-aplicacoes.md#funções-auxiliares-do-projeto).
 
 ## Instalação
 
@@ -88,9 +90,12 @@ enquanto as colunas novas estiverem vazias.
 
 No GitHub, use *Watch → Custom → Releases* neste repositório para receber
 um aviso a cada versão nova do kit. O primeiro aviso é o da Release
-`v1.2.0`, a primeira publicada; o aviso chega também para *pre-release*.
-A passagem de uma Release de *pre-release* a estável aparece na própria
-Release e neste README, sem garantia de aviso novo.
+`v1.2.0`, a primeira publicada, já estável.
+
+Uma versão do kit que exija uma API ainda fora da produção é publicada
+como *pre-release* e não deve ser usada em produção até passar a estável.
+O aviso chega também para *pre-release*. A passagem a estável aparece na
+própria Release e neste README, sem garantia de aviso novo.
 
 ## Verificador e testes
 
